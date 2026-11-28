@@ -32,9 +32,9 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.1.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-Setup-0.1.8.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.1.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-Portable-0.1.8.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.1.8.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-linux-0.1.8.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.1.8.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-Setup-0.1.9.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.9/Relax-Launcher-Setup-0.1.9.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.1.9.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.9/Relax-Launcher-Portable-0.1.9.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.1.9.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.9/Relax-Launcher-linux-0.1.9.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.1.9.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -63,7 +63,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 - **Офлайн-профили** с корректным UUID (`MD5("OfflinePlayer:<ник>")`).
 - **Ely.by** — вход с логином/почтой и паролем, 2FA, обновление токена при каждом запуске, `authlib-injector` и реальный accessToken в игре. Пароль не сохраняется — только токен.
-- **Скин Ely.by** — превью текущей текстуры с учётом модели Classic/Slim и быстрый переход на сайт для смены.
+- **Скин Ely.by** — превью текущей текстуры с учётом модели Classic/Slim и быстрый переход на сайт для смены. Голова из реального скина теперь показывается и в сайдбаре, и в карточке аккаунта.
 
 ### Интерфейс
 

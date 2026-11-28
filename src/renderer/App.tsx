@@ -3,7 +3,7 @@ import type { AppState, ProgressEvent } from '../shared/types'
 import { api, cx, errText } from './api'
 import { AppContext, useApp, type ModsTab, type Page, type ToastItem, type ToastKind } from './context'
 import { applyAppearance } from './theme'
-import { Head, Icon, LogoMark, ProgressBar, Spinner } from './ui'
+import { ElyHead, Head, Icon, LogoMark, ProgressBar, Spinner } from './ui'
 import { WelcomeScreen } from './components/welcome'
 import { UpdateBanner } from './components/update-banner'
 import Home from './pages/Home'
@@ -628,7 +628,11 @@ function Sidebar() {
         )}
         <button className="account-chip" onClick={() => go('accounts')}>
           {account ? (
-            <Head name={account.name} size={34} />
+            account.type === 'ely' ? (
+              <ElyHead name={account.name} size={34} />
+            ) : (
+              <Head name={account.name} size={34} />
+            )
           ) : (
             <span className="head head-fallback" style={{ width: 34, height: 34 }}>
               ?

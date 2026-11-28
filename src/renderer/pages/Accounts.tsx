@@ -1,26 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import type { SkinInfo } from '../../shared/types'
 import { api, errText } from '../api'
 import { useApp } from '../context'
-import { Badge, Button, Card, ConfirmButton, EmptyState, Head, Icon, PageHeader, Spinner } from '../ui'
-
-function ElyHead({ name, size = 52 }: { name: string; size?: number }) {
-  return (
-    <span
-      className="head ely-head"
-      style={
-        {
-          '--head-size': `${size}px`,
-          backgroundImage: `url(https://skinsystem.ely.by/skins/${encodeURIComponent(name)}.png)`,
-        } as CSSProperties
-      }
-      aria-hidden
-    >
-      <span className="ely-head-fallback">{name.slice(0, 2).toUpperCase()}</span>
-    </span>
-  )
-}
+import { Badge, Button, Card, ConfirmButton, ElyHead, EmptyState, Head, Icon, PageHeader, Spinner } from '../ui'
 
 /** Рисует переднюю проекцию скина из текстуры 64×64 без сглаживания. */
 function SkinPreview({ url, slim, width = 168 }: { url: string | null; slim: boolean; width?: number }) {

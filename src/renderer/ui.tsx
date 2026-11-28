@@ -506,6 +506,47 @@ export function Head({ name, size = 40, className }: { name: string; size?: numb
   )
 }
 
+/** Голова из реального скина Ely.by — та же текстура, что в карточке аккаунта. */
+export function ElyHead({ name, size = 40 }: { name: string; size?: number }) {
+  const url = `https://skinsystem.ely.by/skins/${encodeURIComponent(name)}.png`
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+    const image = new Image()
+    image.onload = () => setFailed(false)
+    image.onerror = () => setFailed(true)
+    image.src = url
+    return () => {
+      image.onload = null
+      image.onerror = null
+    }
+  }, [url])
+
+  const style = { width: size, height: size } as React.CSSProperties
+  if (failed) {
+    return (
+      <span className={cx('head', 'head-fallback')} style={style} title={name}>
+        {name.slice(0, 2).toUpperCase()}
+      </span>
+    )
+  }
+  return (
+    <span
+      className={cx('head', 'ely-head')}
+      style={
+        {
+          ...style,
+          '--head-size': `${size}px`,
+          backgroundImage: `url("${url}")`,
+        } as React.CSSProperties
+      }
+      title={name}
+      aria-label={name}
+    />
+  )
+}
+
 export function RemoteIcon({
   src,
   fallback,
