@@ -86,7 +86,7 @@ export default function Mods({
         <EmptyState
           icon="puzzle"
           title="Сначала создайте сборку"
-          text="Моды устанавливаются в конкретную сборку. Создайте сборку Fabric или Forge — и каталог Modrinth станет доступен."
+          text="Моды устанавливаются в конкретную сборку. Создайте сборку Fabric, Forge или NeoForge — и каталог Modrinth станет доступен."
           action={
             <Button variant="primary" icon="plus" onClick={() => go('instances')}>
               Перейти к сборкам
@@ -149,7 +149,7 @@ export default function Mods({
         <div className="info-banner warn" style={{ marginBottom: 16 }}>
           <Icon name="alert" size={17} />
           <div className="grow">
-            В сборке Vanilla нельзя использовать моды. Создайте сборку с загрузчиком Fabric или Forge —
+            В сборке Vanilla нельзя использовать моды. Создайте сборку с Fabric, Forge или NeoForge —
             моды станут доступны.
           </div>
           <Button size="sm" variant="soft" onClick={() => go('instances')}>
@@ -220,7 +220,8 @@ function CatalogTab({
           query,
           type: 'mod',
           gameVersion: instance.mcVersion,
-          loader: instance.loader === 'forge' ? 'forge' : 'fabric',
+          loader:
+            instance.loader === 'forge' ? 'forge' : instance.loader === 'neoforge' ? 'neoforge' : 'fabric',
           offset,
           limit: 24,
           sort: query.trim() ? 'relevance' : sort,
@@ -281,7 +282,9 @@ function CatalogTab({
           </Select>
         </div>
         <span className="tiny">
-          {total > 0 ? `${fmtNumber(total)} модов для ${instance.mcVersion}` : `Minecraft ${instance.mcVersion} · Fabric`}
+          {total > 0
+            ? `${fmtNumber(total)} модов для ${instance.mcVersion}`
+            : `Minecraft ${instance.mcVersion} · ${loaderLabel(instance.loader)}`}
         </span>
       </div>
 

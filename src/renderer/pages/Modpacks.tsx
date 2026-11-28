@@ -21,7 +21,7 @@ export default function Modpacks() {
   const { state, toast, refresh, selectInstance, go } = useApp()
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<'downloads' | 'newest' | 'updated'>('downloads')
-  const [loader, setLoader] = useState<'' | 'fabric' | 'forge'>('')
+  const [loader, setLoader] = useState<'' | 'fabric' | 'forge' | 'neoforge'>('')
   const [hits, setHits] = useState<MrSearchHit[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -129,8 +129,8 @@ export default function Modpacks() {
       <div className="info-banner" style={{ marginBottom: 16 }}>
         <Icon name="package" size={17} />
         <div className="grow">
-          Сборка устанавливается со всеми модами и настройками. Поддерживаются Fabric, Forge и
-          Vanilla-паки; NeoForge и Quilt пока не запускаются.
+          Сборка устанавливается со всеми модами и настройками. Поддерживаются Fabric, Forge,
+          NeoForge и Vanilla; Quilt пока не запускается.
         </div>
         <span className="banner-hint">Перетащите .mrpack в окно</span>
       </div>
@@ -145,10 +145,14 @@ export default function Modpacks() {
           </Select>
         </div>
         <div style={{ width: 180 }}>
-          <Select value={loader} onChange={(e) => setLoader(e.target.value as '' | 'fabric' | 'forge')}>
+          <Select
+            value={loader}
+            onChange={(e) => setLoader(e.target.value as '' | 'fabric' | 'forge' | 'neoforge')}
+          >
             <option value="">Все загрузчики</option>
             <option value="fabric">Fabric</option>
             <option value="forge">Forge</option>
+            <option value="neoforge">NeoForge</option>
           </Select>
         </div>
         <span className="tiny">{total > 0 ? `${fmtNumber(total)} сборок` : ''}</span>

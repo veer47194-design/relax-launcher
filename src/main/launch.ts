@@ -20,6 +20,7 @@ import { ensureForgeVersion } from './forge'
 import { ensureDir } from './fsutil'
 import { selectJava } from './java'
 import { sanitizeModFileNames } from './mods'
+import { ensureNeoforgeVersion } from './neoforge'
 import { defaultFeatures, installVersion, materializeLegacyResources, rulesAllow } from './mojang'
 import { p } from './paths'
 import { Progress, broadcast } from './progress'
@@ -235,7 +236,7 @@ export class Launcher {
     if (!account) throw new Error('Сначала добавьте аккаунт во вкладке «Аккаунты»')
 
     await ensureInstanceDirs(instanceId)
-    if (instance.loader === 'forge') {
+    if (instance.loader === 'forge' || instance.loader === 'neoforge') {
       // Чинимlegacy-паки: имена с `[1.20.1]` ломают JPMS-модули Forge.
       const renamed = await sanitizeModFileNames(instanceId)
       if (renamed.length > 0) {
@@ -280,6 +281,15 @@ export class Launcher {
         )
         versionId = forge.id
         if (instance.loaderVersion !== forge.loader) cfg.updateInstance(instanceId, { loaderVersion: forge.loader })
+      } else if (instance.loader === 'neoforge') {
+        const neo = await ensureNeoforgeVersion(
+          instance.mcVersion,
+          instance.loaderVersion,
+          progress,
+          instance.javaPath,
+        )
+        versionId = neo.id
+        if (instance.loaderVersion !== neo.loader) cfg.updateInstance(instanceId, { loaderVersion: neo.loader })
       }
 
       const installed = await installVersion(versionId, progress)
@@ -314,7 +324,9 @@ export class Launcher {
           ? `Fabric ${instance.loaderVersion ?? ''}`.trim()
           : instance.loader === 'forge'
             ? `Forge ${instance.loaderVersion ?? ''}`.trim()
-            : 'Vanilla'
+            : instance.loader === 'neoforge'
+              ? `NeoForge ${instance.loaderVersion ?? ''}`.trim()
+              : 'Vanilla'
 
       progress.phase('launch')
       progress.note(`Java ${java.java.major} · ${instance.memoryMb ?? settings.memoryMb} МБ ОЗУ`)

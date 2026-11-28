@@ -44,7 +44,7 @@ export async function latestForgeLoader(mcVersion: string): Promise<string> {
   return list[0].version
 }
 
-function runInstaller(javaPath: string, installer: string, target: string, progress: Progress): Promise<void> {
+export function runInstaller(javaPath: string, installer: string, target: string, progress: Progress): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(javaPath, ['-jar', installer, '--installClient', target], {
       cwd: target,

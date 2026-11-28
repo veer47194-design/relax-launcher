@@ -1,4 +1,4 @@
-export type Loader = 'vanilla' | 'fabric' | 'forge'
+export type Loader = 'vanilla' | 'fabric' | 'forge' | 'neoforge'
 export type ContentKind = 'mod' | 'resourcepack' | 'shader'
 export type UiDensity = 'comfortable' | 'compact'
 export type FontFamily = 'default' | 'segoe' | 'mono' | 'serif'
@@ -483,6 +483,7 @@ export interface RelaxApi {
     installed(): Promise<string[]>
     fabricLoaders(mcVersion: string): Promise<{ version: string; stable: boolean }[]>
     forgeLoaders(mcVersion: string): Promise<{ version: string; stable: boolean; channel: string }[]>
+    neoforgeLoaders(mcVersion: string): Promise<{ version: string; stable: boolean; channel: string }[]>
     install(versionId: string): Promise<{ cancelled: boolean; alreadyRunning?: boolean }>
     remove(versionId: string): Promise<void>
   }

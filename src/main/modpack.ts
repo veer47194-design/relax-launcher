@@ -6,6 +6,7 @@ import { ensureDir, safeContentFileName, safeJoin } from './fsutil'
 import { downloadFile, mapLimit } from './http'
 import { fabricLoaders, latestStableLoader } from './fabric'
 import { forgeLoaders, latestForgeLoader } from './forge'
+import { latestNeoforgeLoader, neoforgeLoaders } from './neoforge'
 import { getProject, getVersions, pickFile } from './modrinth'
 import { sanitizeModFileNames } from './mods'
 import { p } from './paths'
@@ -92,10 +93,10 @@ async function installFromMrpackInner(
     let loader: Loader = 'vanilla'
     let loaderVersion: string | undefined
     for (const [key, display] of Object.entries(LOADER_NAMES)) {
-      if (key === 'forge') continue
+      if (key === 'forge' || key === 'neoforge') continue
       if (index.dependencies[key]) {
         throw new Error(
-          `Сборка использует ${display}, а Relax Launcher пока поддерживает Vanilla, Fabric и Forge. Попробуйте другую сборку.`,
+          `Сборка использует ${display}, а Relax Launcher пока поддерживает Vanilla, Fabric, Forge и NeoForge. Попробуйте другую сборку.`,
         )
       }
     }
@@ -106,6 +107,13 @@ async function installFromMrpackInner(
       loaderVersion = available.some((l) => l.version === requested)
         ? requested
         : await latestForgeLoader(mcVersion).catch(() => requested)
+    } else if (index.dependencies['neoforge']) {
+      loader = 'neoforge'
+      const requested = index.dependencies['neoforge']
+      const available = await neoforgeLoaders(mcVersion).catch(() => [])
+      loaderVersion = available.some((l) => l.version === requested)
+        ? requested
+        : await latestNeoforgeLoader(mcVersion).catch(() => requested)
     } else if (index.dependencies['fabric-loader']) {
       loader = 'fabric'
       const requested = index.dependencies['fabric-loader']

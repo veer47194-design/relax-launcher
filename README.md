@@ -32,9 +32,9 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.1.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.7/Relax-Launcher-Setup-0.1.7.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.1.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.7/Relax-Launcher-Portable-0.1.7.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.1.7.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.7/Relax-Launcher-linux-0.1.7.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.1.7.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-Setup-0.1.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-Setup-0.1.8.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.1.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-Portable-0.1.8.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.1.8.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.1.8/Relax-Launcher-linux-0.1.8.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.1.8.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -43,7 +43,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 ### Игра
 
 - **Все версии Minecraft** — манифест Mojang, релизы и снапшоты; установленные версии можно проверить или удалить.
-- **Vanilla / Fabric / Forge** — Fabric из Fabric Meta, Forge через официальный installer и BootstrapLauncher. NeoForge и Quilt пока не поддерживаются.
+- **Vanilla / Fabric / Forge / NeoForge** — Fabric из Fabric Meta, Forge и NeoForge через официальные installer'ы и BootstrapLauncher. Quilt пока не поддерживается.
 - **Java без головной боли** — рантаймы Mojang скачиваются автоматически, системные JDK находятся сами, свою Java можно указать вручную.
 - **Тонкая настройка запуска** — память, `-Xms/-Xmx`, пресеты GC (G1GC / Aikar / ZGC), свои JVM-флаги, размер окна и настоящий полноэкранный режим.
 - **Диагностика крашей** — причина из crash-report, время, топ подозреваемых модов и подсказки. Кнопка «Анализ краша» и копирование диагноза.
@@ -174,7 +174,7 @@ build/         иконки для установщика
 
 ## Заметки
 
-- Forge **поддерживается**: сборки с Fabric, Forge и Vanilla запускаются. NeoForge и Quilt пока нет.
+- Поддерживаются сборки Vanilla, Fabric, Forge и NeoForge; Quilt пока нет. Для NeoForge версия подбирается из Maven-метаданных проекта.
 - Экспорт использует собственный ZIP-writer с методом `store`: JAR и PNG уже сжаты, перепаковка не нужна. Ограничение — 4 ГБ и 65535 файлов (без ZIP64).
 - Официальный API Ely.by умеет только **читать** скины — смена выполняется на сайте, а лаунчер подхватывает текстуру через authlib-injector.
 - Офлайн-аккаунты запускаются с `--accessToken 0` и `--userType legacy`; для Ely.by — реальный токен, `--userType mojang` и authlib-injector.

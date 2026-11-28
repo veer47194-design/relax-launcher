@@ -30,6 +30,7 @@ import { exportInstance } from './instanceExport'
 import { detectSystemJava, listRuntimes, systemInfo } from './java'
 import { launcher } from './launch'
 import { findManifestVersion, getManifest, installVersion, installedVersions, removeVersion } from './mojang'
+import { latestNeoforgeLoader, neoforgeLoaders } from './neoforge'
 import { installModpack, installModpackFile } from './modpack'
 import { getProject, getVersions, searchProjects } from './modrinth'
 import { installMod, listMods, optimizeApply, optimizePlan, removeMod, toggleMod } from './mods'
@@ -151,6 +152,7 @@ export function registerIpc() {
   ipcMain.handle('versions:installed', async () => installedVersions())
   ipcMain.handle('versions:fabric-loaders', async (_e, mcVersion: string) => fabricLoaders(String(mcVersion)))
   ipcMain.handle('versions:forge-loaders', async (_e, mcVersion: string) => forgeLoaders(String(mcVersion)))
+  ipcMain.handle('versions:neoforge-loaders', async (_e, mcVersion: string) => neoforgeLoaders(String(mcVersion)))
   ipcMain.handle('versions:install', async (_e, versionId: string) => {
     const id = String(versionId)
     await findManifestVersion(id)
@@ -206,7 +208,14 @@ export function registerIpc() {
     if (!input || typeof input !== 'object') throw new Error('Некорректные данные сборки')
     const mcVersion = String(input.mcVersion)
     await findManifestVersion(mcVersion)
-    let loader: Loader = input.loader === 'fabric' ? 'fabric' : input.loader === 'forge' ? 'forge' : 'vanilla'
+    let loader: Loader =
+      input.loader === 'fabric'
+        ? 'fabric'
+        : input.loader === 'forge'
+          ? 'forge'
+          : input.loader === 'neoforge'
+            ? 'neoforge'
+            : 'vanilla'
     let loaderVersion = input.loaderVersion
     if (loader === 'fabric') {
       const available = await fabricLoaders(mcVersion)
@@ -219,6 +228,13 @@ export function registerIpc() {
       if (!loaderVersion) loaderVersion = await latestForgeLoader(mcVersion)
       if (!available.some((l) => l.version === loaderVersion)) {
         throw new Error('Выбранная версия Forge недоступна')
+      }
+    } else if (loader === 'neoforge') {
+      const available = await neoforgeLoaders(mcVersion)
+      if (available.length === 0) throw new Error(`NeoForge пока не поддерживает Minecraft ${mcVersion}`)
+      if (!loaderVersion) loaderVersion = await latestNeoforgeLoader(mcVersion)
+      if (!available.some((l) => l.version === loaderVersion)) {
+        throw new Error('Выбранная версия NeoForge недоступна')
       }
     } else {
       loaderVersion = undefined

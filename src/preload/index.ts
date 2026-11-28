@@ -37,6 +37,7 @@ const api: RelaxApi = {
     installed: () => ipcRenderer.invoke('versions:installed'),
     fabricLoaders: (mcVersion) => ipcRenderer.invoke('versions:fabric-loaders', mcVersion),
     forgeLoaders: (mcVersion) => ipcRenderer.invoke('versions:forge-loaders', mcVersion),
+    neoforgeLoaders: (mcVersion) => ipcRenderer.invoke('versions:neoforge-loaders', mcVersion),
     install: (versionId) => ipcRenderer.invoke('versions:install', versionId),
     remove: (versionId) => ipcRenderer.invoke('versions:remove', versionId),
   },
