@@ -91,11 +91,24 @@ interface GitHubRelease {
   assets?: { name: string; browser_download_url: string; size: number }[]
 }
 
+/** Имя ассета, который лаунчер умеет установить сам на текущей ОС. */
+export function targetAssetName(version: string): string {
+  if (process.platform === 'win32') return `Relax-Launcher-Setup-${version}.exe`
+  if (process.env.APPIMAGE) return `Relax-Launcher-linux-${version}.AppImage`
+  return `Relax-Launcher-linux-${version}.deb`
+}
+
 function assetOf(release: GitHubRelease): { name: string; url: string; size: number } | null {
   const assets = release.assets ?? []
-  const setup = assets.find((a) => /^Relax-Launcher-Setup-.*\.exe$/i.test(a.name))
-  const anyExe = assets.find((a) => /\.exe$/i.test(a.name) && !/\.blockmap$/i.test(a.name))
-  const picked = setup ?? anyExe
+  let picked: { name: string; browser_download_url: string; size: number } | undefined
+  if (process.platform === 'win32') {
+    picked = assets.find((a) => /^Relax-Launcher-Setup-.*\.exe$/i.test(a.name))
+    picked ??= assets.find((a) => /\.exe$/i.test(a.name) && !/\.blockmap$/i.test(a.name))
+  } else if (process.env.APPIMAGE) {
+    picked = assets.find((a) => /linux.*\.AppImage$/i.test(a.name))
+  } else {
+    picked = assets.find((a) => /linux.*\.deb$/i.test(a.name))
+  }
   if (!picked) return null
   return { name: picked.name, url: picked.browser_download_url, size: picked.size }
 }
@@ -123,7 +136,7 @@ async function fromLatestPage(current: string): Promise<UpdateInfo | null> {
   }
   version = String(version).replace(/^v/i, '')
   if (!/^\d[\w.-]*$/.test(version)) return null
-  const assetName = `Relax-Launcher-Setup-${version}.exe`
+  const assetName = targetAssetName(version)
   const assetUrl = `https://github.com/${REPO}/releases/download/v${version}/${assetName}`
   // Без размера прогресс-бар в баннере показывает 0% — узнаём его HEAD-запросом.
   let size: number | undefined
@@ -209,9 +222,6 @@ export async function checkForUpdate(force = false): Promise<UpdateInfo> {
 }
 
 export async function downloadUpdate(): Promise<{ path: string }> {
-  if (process.platform !== 'win32') {
-    throw new Error('На Linux обновление ставится вручную: скачайте .deb со страницы релиза')
-  }
   if (downloading) throw new Error('Обновление уже скачивается')
   const info = pending ?? (await checkForUpdate(true))
   if (!info.available || !info.assetUrl || !info.assetName) {
@@ -280,7 +290,14 @@ export async function downloadUpdate(): Promise<{ path: string }> {
   }
 }
 
-/** Запускает скачанный установщик и закрывает лаунчер, чтобы тот заменил файлы. */
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`
+}
+
+/**
+ * Запускает установку и закрывает лаунчер, чтобы тот заменил файлы.
+ * Windows: Setup .exe. Linux: .deb через pkexec/sudo или замена AppImage.
+ */
 export async function installUpdate(): Promise<void> {
   if (!downloaded) throw new Error('Сначала скачайте обновление')
   const size = await fileSize(downloaded.path)
@@ -288,7 +305,31 @@ export async function installUpdate(): Promise<void> {
     downloaded = null
     throw new Error('Файл обновления пропал — скачайте заново')
   }
-  const child = spawn(downloaded.path, [], { detached: true, stdio: 'ignore', windowsHide: false })
+
+  let child
+  if (process.platform === 'win32') {
+    child = spawn(downloaded.path, [], { detached: true, stdio: 'ignore', windowsHide: false })
+  } else {
+    const script = path.join(app.getPath('temp'), 'relax-launcher-update.sh')
+    const currentExe = process.env.APPIMAGE || process.execPath
+    const lines = ['#!/bin/sh', 'sleep 2']
+    if (process.env.APPIMAGE) {
+      // AppImage запущен из распакованного SquashFS — заменяем исходный файл.
+      lines.push(
+        `cp -f ${shellQuote(downloaded.path)} ${shellQuote(currentExe)} && chmod +x ${shellQuote(currentExe)}`,
+        `nohup ${shellQuote(currentExe)} >/dev/null 2>&1 &`,
+      )
+    } else {
+      lines.push(
+        `if command -v pkexec >/dev/null 2>&1; then pkexec dpkg -i ${shellQuote(downloaded.path)}`,
+        `else sudo dpkg -i ${shellQuote(downloaded.path)}; fi`,
+        `nohup ${shellQuote(currentExe)} >/dev/null 2>&1 &`,
+      )
+    }
+    await fs.promises.writeFile(script, `${lines.join('\n')}\n`, { mode: 0o755 })
+    child = spawn('/bin/sh', [script], { detached: true, stdio: 'ignore' })
+  }
+
   // Не закрываем лаунчер, если установщик не запустился: пользователь останется
   // с работающим окном и сможет повторить установку.
   await new Promise<void>((resolve, reject) => {

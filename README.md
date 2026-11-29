@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.1.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.1/Relax-Launcher-Setup-0.2.1.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.1.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.1/Relax-Launcher-Portable-0.2.1.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.1.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.1/Relax-Launcher-linux-0.2.1.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.1.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.1.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.1/Relax-Launcher-linux-0.2.1.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.2.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-Setup-0.2.2.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.2.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-Portable-0.2.2.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.2.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-linux-0.2.2.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.2.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.2.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-linux-0.2.2.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -76,7 +76,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 - Анимации построены на `opacity`/`transform`, длинные списки используют `content-visibility` — интерфейс не лагает на больших сборках. Режим «меньше анимаций» отключает эффекты полностью.
 - **Меньше «Не отвечает»** — вывод игры читается с учётом backpressure, а строки в консоль отправляются пачками: поток логов мод больше не блокирует ни Java, ни интерфейс. Лог closes по событию `close` процесса, поэтому буферизованные строки больше не вызывают `ERR_STREAM_WRITE_AFTER_END`.
 - **Надёжные аватары** — mc-heads и Ely.by повторяют запрос при временной ошибке, HEAD Ely.by нормализуется на https, а HD-скины 128×128 обрезаются правильно. При постоянном сбое показываются инициалы, а не пустой квадрат.
-- **Автообновление** — тихая проверка GitHub Releases при запуске, баннер с версией и кнопка «Обновить»: она сама скачает установщик с прогрессом и запустит его. Проверку можно отключить в настройках.
+- **Автообновление** — тихая проверка GitHub Releases при запуске, баннер с версией и кнопка «Обновить»: она сама скачает установщик с прогрессом и запустит его. Работает и на Linux: для `.deb` скачивается пакет и вызывается `pkexec dpkg -i`, для AppImage лаунчер заменяет файл и перезапускается. Проверку можно отключить в настройках.
 - **Разделы загружаются по требованию** — тяжёлые страницы вынесены в отдельные чанки, поэтому лаунчер открывается быстрее.
 
 ### Стабильность
