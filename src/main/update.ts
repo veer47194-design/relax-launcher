@@ -153,7 +153,12 @@ async function fromLatestPage(current: string): Promise<UpdateInfo | null> {
 export async function checkForUpdate(force = false): Promise<UpdateInfo> {
   const current = app.getVersion()
   const cached = readCache()
-  if (!force && cached && cacheIsFresh(cached, current)) return cached.info
+  if (!force && cached && cacheIsFresh(cached, current)) {
+    pending = cached.info.available ? cached.info : null
+    return cached.info
+  }
+  // Принудительная проверка не должна оставлять старый кандидат на установку.
+  if (force) pending = null
 
   try {
     const release = await fetchJson<GitHubRelease>(RELEASE_API, {
@@ -192,6 +197,7 @@ export async function checkForUpdate(force = false): Promise<UpdateInfo> {
         /* запасной путь не сработал — покажем понятную ошибку ниже */
       }
     }
+    pending = null
     return {
       available: false,
       current,

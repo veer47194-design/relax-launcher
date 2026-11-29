@@ -16,6 +16,7 @@ const Downloads = lazy(() => import('./pages/Downloads'))
 const SettingsPage = lazy(() => import('./pages/Settings'))
 const Screenshots = lazy(() => import('./pages/Screenshots'))
 const ConsolePage = lazy(() => import('./pages/Console'))
+const Cosmetics = lazy(() => import('./pages/Cosmetics'))
 
 const NAV: { group: string; items: { page: Page; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] }[] = [
   {
@@ -33,6 +34,7 @@ const NAV: { group: string; items: { page: Page; label: string; icon: Parameters
       { page: 'modpacks', label: 'Сборки Modrinth', icon: 'package' },
       { page: 'resourcepacks', label: 'Ресурс-паки', icon: 'box' },
       { page: 'shaders', label: 'Шейдеры', icon: 'sparkles' },
+      { page: 'cosmetics', label: 'Косметика', icon: 'sparkles' },
     ],
   },
   {
@@ -468,7 +470,7 @@ export default function App() {
                   </button>
                 </div>
               )}
-              <div className="page-stage" key={page}>
+              <div className="page-stage">
                 <Suspense fallback={<div className="page-loading"><Spinner size={18} /> Загрузка раздела…</div>}>
                   {page === 'home' && <Home />}
                   {page === 'instances' && <Instances />}
@@ -477,6 +479,7 @@ export default function App() {
                   {page === 'modpacks' && <Modpacks />}
                   {page === 'resourcepacks' && <Mods title="Ресурс-паки" initialTab="resourcepacks" />}
                   {page === 'shaders' && <Mods title="Шейдеры" initialTab="shaders" />}
+                  {page === 'cosmetics' && <Cosmetics />}
                   {page === 'accounts' && <Accounts />}
                   {page === 'screenshots' && <Screenshots />}
                   {page === 'downloads' && <Downloads />}

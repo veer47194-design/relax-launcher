@@ -3,7 +3,7 @@ import type { VersionManifest } from '../../shared/types'
 import { api, fmtDate, fmtPlaytime, loadManifest, loaderLabel, timeAgo } from '../api'
 import { useApp } from '../context'
 import { themeById } from '../theme'
-import { Badge, Button, Card, EmptyState, Icon, PageHeader } from '../ui'
+import { Badge, Button, Card, EmptyState, Icon, PageHeader, RemoteIcon } from '../ui'
 import { CreateInstanceModal } from '../components/create-instance'
 import { InstanceSettingsModal } from '../components/instance-settings'
 
@@ -144,7 +144,7 @@ export default function Home() {
             <div className="hero-top">
               <div className="hero-icon">
                 {instance.modpack?.iconUrl ? (
-                  <img src={instance.modpack.iconUrl} alt="" />
+                  <RemoteIcon src={instance.modpack.iconUrl} fallback={instance.name} size={64} radius={16} />
                 ) : (
                   instance.icon
                 )}

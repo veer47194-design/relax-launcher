@@ -1,4 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type {
@@ -12,10 +13,13 @@ import type {
 } from '../shared/types'
 import { clearBackgroundFile, importBackground } from './background'
 import { getCacheInfo, clearCache } from './cache'
-import { config, ensureInstanceDirs } from './config'
+import { clampMemory, config, ensureInstanceDirs } from './config'
 import { forgetInstanceContent } from './content-manifest'
+import { applyCosmetic, clearCosmetic, COSMETICS, currentCosmetic } from './cosmetics'
 import { analyzeCrash } from './crash'
 import { dirSize } from './dirsize'
+import { ensureDir, exists } from './fsutil'
+import { downloadFile } from './http'
 import { beginDownload, DownloadAbortedError, endDownload, getDownload } from './downloads'
 import {
   clearDownloadHistory,
@@ -252,11 +256,29 @@ export function registerIpc() {
     return instance
   })
 
-  ipcMain.handle('instances:update', (_e, id: string, patch: Partial<Instance>) => {
+  ipcMain.handle('instances:update', async (_e, id: string, patch: Partial<Instance>) => {
+    const instance = config().getInstance(String(id))
     const clean: Partial<Instance> = { ...patch }
     delete clean.id
     delete clean.created
     delete clean.playtimeMs
+    if (clean.mcVersion !== undefined) {
+      clean.mcVersion = String(clean.mcVersion)
+      await findManifestVersion(clean.mcVersion)
+    }
+    if (clean.loader !== undefined) {
+      const allowed = ['vanilla', 'fabric', 'forge', 'neoforge']
+      clean.loader = allowed.includes(String(clean.loader)) ? (clean.loader as Loader) : 'vanilla'
+    }
+    if (clean.memoryMb !== undefined) clean.memoryMb = clampMemory(Number(clean.memoryMb))
+    if (clean.resolution) {
+      clean.resolution = {
+        width: Math.max(320, Math.min(7680, Math.round(Number(clean.resolution.width)) || 1280)),
+        height: Math.max(240, Math.min(4320, Math.round(Number(clean.resolution.height)) || 720)),
+        fullscreen: !!clean.resolution.fullscreen,
+      }
+    }
+    if (clean.javaPath !== undefined && clean.javaPath !== null) clean.javaPath = String(clean.javaPath)
     const state = config().updateInstance(String(id), clean)
     broadcast('state', state)
     return state
@@ -420,6 +442,32 @@ export function registerIpc() {
   }))
 
   ipcMain.handle('app:system', async () => systemInfo())
+
+  // Иконки Modrinth кешируются на диске: сеть раз в запуск, а не при каждом
+  // переходе между страницами и не при каждом временном сбое CDN.
+  ipcMain.handle('app:cache-icon', async (_e, url: string) => {
+    try {
+      const clean = String(url ?? '')
+      if (!/^https?:\/\//i.test(clean)) return null
+      const hash = createHash('sha1').update(clean).digest('hex').slice(0, 20)
+      const ext = /(\.(?:png|jpe?g|webp|gif))(?:\?|$)/i.exec(clean)?.[1]?.toLowerCase() ?? '.png'
+      const dir = path.join(p.cache(), 'icons')
+      const file = path.join(dir, `${hash}${ext}`)
+      if (await exists(file)) return file
+      await ensureDir(dir)
+      await downloadFile(clean, file)
+      return file
+    } catch {
+      return null
+    }
+  })
+
+  ipcMain.handle('cosmetics:list', async () => COSMETICS)
+  ipcMain.handle('cosmetics:current', async (_e, instanceId: string) => currentCosmetic(String(instanceId)))
+  ipcMain.handle('cosmetics:apply', async (_e, instanceId: string, id: string) => {
+    await applyCosmetic(String(instanceId), String(id))
+  })
+  ipcMain.handle('cosmetics:clear', async (_e, instanceId: string) => clearCosmetic(String(instanceId)))
 
   ipcMain.handle('update:check', async (_e, force?: boolean) => checkForUpdate(!!force))
   ipcMain.handle('update:download', async () => downloadUpdate())

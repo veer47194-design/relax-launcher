@@ -5,7 +5,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import type { DownloadInfo, JavaInfo } from '../shared/types'
 import { config } from './config'
-import { ensureDir, exists } from './fsutil'
+import { ensureDir, exists, safeJoin } from './fsutil'
 import { downloadFile, fetchJson, mapLimit } from './http'
 import { p } from './paths'
 import { Progress } from './progress'
@@ -208,7 +208,7 @@ export async function ensureMojangRuntime(component: string, progress: Progress)
     files,
     12,
     async ([relative, meta]) => {
-      const target = path.join(dir, ...relative.split('/'))
+      const target = safeJoin(dir, relative)
       await downloadFile(meta.downloads.raw.url, target, {
         sha1: meta.downloads.raw.sha1,
         size: meta.downloads.raw.size,

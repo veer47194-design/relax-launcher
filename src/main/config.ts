@@ -105,12 +105,32 @@ class ConfigStore {
       settings.minMemoryMb = Number.isFinite(minMb)
         ? Math.max(256, Math.min(settings.memoryMb, minMb))
         : Math.min(512, settings.memoryMb)
+      if (!['off', 'balanced', 'aikar', 'zgc'].includes(settings.gcPreset)) {
+        settings.gcPreset = defaults.settings.gcPreset
+      }
+      settings.resolution.width = Math.round(Number(settings.resolution.width))
+      settings.resolution.height = Math.round(Number(settings.resolution.height))
+      settings.resolution.width = Number.isFinite(settings.resolution.width)
+        ? Math.max(320, Math.min(7680, settings.resolution.width))
+        : defaults.settings.resolution.width
+      settings.resolution.height = Number.isFinite(settings.resolution.height)
+        ? Math.max(240, Math.min(4320, settings.resolution.height))
+        : defaults.settings.resolution.height
       return {
         settings,
         accounts: Array.isArray(raw.accounts)
           ? raw.accounts.map((a) => ({ ...a, type: a.type === 'ely' ? 'ely' : 'offline' }))
           : [],
-        instances: Array.isArray(raw.instances) ? raw.instances.map((i) => ({ ...i, playtimeMs: i.playtimeMs ?? 0 })) : [],
+        instances: Array.isArray(raw.instances)
+          ? raw.instances.map((i) => ({
+              ...i,
+              playtimeMs: Number.isFinite(Number(i.playtimeMs)) ? Number(i.playtimeMs) : 0,
+              memoryMb: i.memoryMb === undefined ? undefined : clampMemory(Number(i.memoryMb)),
+              loader: ['vanilla', 'fabric', 'forge', 'neoforge'].includes(String(i.loader))
+                ? i.loader
+                : 'vanilla',
+            }))
+          : [],
       }
     } catch (e) {
       // Повреждённый конфиг НЕ перезаписываем сразу: сначала сохраняем копию.
@@ -218,6 +238,13 @@ class ConfigStore {
     if (!['default', 'segoe', 'mono', 'serif'].includes(next.fontFamily)) next.fontFamily = 'default'
     next.reduceMotion = !!next.reduceMotion
     next.autoUpdate = next.autoUpdate !== false
+    if (!['off', 'balanced', 'aikar', 'zgc'].includes(next.gcPreset)) next.gcPreset = 'balanced'
+    next.resolution.width = Number.isFinite(Number(next.resolution?.width))
+      ? Math.max(320, Math.min(7680, Math.round(Number(next.resolution.width))))
+      : 1280
+    next.resolution.height = Number.isFinite(Number(next.resolution?.height))
+      ? Math.max(240, Math.min(4320, Math.round(Number(next.resolution.height))))
+      : 720
     const rootChanged = next.rootDir !== this.data.settings.rootDir
     this.data.settings = next
     if (rootChanged) this.applyRoot()

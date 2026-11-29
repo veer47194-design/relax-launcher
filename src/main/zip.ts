@@ -21,6 +21,7 @@ interface RawEntry {
 }
 
 function readEntries(buf: Buffer): RawEntry[] {
+  if (buf.length < 22) throw new Error('Повреждённый ZIP-архив (слишком маленький файл)')
   let eocd = -1
   const stop = Math.max(0, buf.length - 65558)
   for (let i = buf.length - 22; i >= stop; i--) {

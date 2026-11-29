@@ -30,17 +30,30 @@ function ModIcon({
   fallback?: Parameters<typeof Icon>[0]['name']
 }) {
   const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [mod.iconUrl])
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    setFailed(false)
+    setAttempt(0)
+  }, [mod.iconUrl])
+  const icon = mod.iconUrl
+    ? attempt > 0
+      ? `${mod.iconUrl}${mod.iconUrl.includes('?') ? '&' : '?'}retry=${attempt}`
+      : mod.iconUrl
+    : null
   return (
     <div className="mod-icon">
-      {mod.iconUrl && !failed ? (
+      {icon && !failed ? (
         <img
           className="mod-icon-img"
-          src={mod.iconUrl}
+          src={icon}
           alt=""
           loading="lazy"
           draggable={false}
-          onError={() => setFailed(true)}
+          onLoad={() => setFailed(false)}
+          onError={() => {
+            if (attempt < 2) setAttempt((n) => n + 1)
+            else setFailed(true)
+          }}
         />
       ) : (
         <Icon name={fallback} size={18} />

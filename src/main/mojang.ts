@@ -13,7 +13,7 @@ import type {
   VersionManifest,
 } from '../shared/types'
 import type { DownloadController } from './downloads'
-import { ensureDir, exists, fileSize, humanBytes } from './fsutil'
+import { ensureDir, exists, fileSize, humanBytes, safeJoin } from './fsutil'
 import { downloadFile, fetchJson, mapLimit } from './http'
 import { p } from './paths'
 import { Progress } from './progress'
@@ -438,7 +438,7 @@ export async function installVersion(
     const virtualDir = p.virtualAssets(version.assetIndexId)
     await ensureDir(virtualDir)
     await mapLimit(Object.entries(index.objects), concurrency, async ([name, obj]) => {
-      const target = path.join(virtualDir, ...name.split('/'))
+      const target = safeJoin(virtualDir, name)
       await ensureDir(path.dirname(target))
       if (!(await exists(target))) {
         const src = path.join(p.objects(), obj.hash.slice(0, 2), obj.hash)
@@ -481,7 +481,7 @@ export async function materializeLegacyResources(ref: AssetIndexRef, targetDir: 
   const index = await getAssetIndex(ref)
   await ensureDir(targetDir)
   await mapLimit(Object.entries(index.objects), 16, async ([name, obj]) => {
-    const target = path.join(targetDir, ...name.split('/'))
+    const target = safeJoin(targetDir, name)
     await ensureDir(path.dirname(target))
     if (await exists(target)) return
     const src = path.join(p.objects(), obj.hash.slice(0, 2), obj.hash)

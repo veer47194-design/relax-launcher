@@ -63,8 +63,26 @@ function readForgeMeta(jar: string): FabricModJson | null {
   }
 }
 
+const metaCache = new Map<string, { mtime: number; value: FabricModJson | null }>()
+const iconCache = new Map<string, { mtime: number; value: string | null }>()
+
+function cached<T>(map: Map<string, { mtime: number; value: T }>, jar: string, load: () => T): T {
+  let mtime = 0
+  try {
+    mtime = fs.statSync(jar).mtimeMs
+  } catch {
+    /* файл исчез — просто пробуем прочитать */
+  }
+  const hit = map.get(jar)
+  if (hit && hit.mtime === mtime) return hit.value
+  const value = load()
+  map.set(jar, { mtime, value })
+  if (map.size > 500) map.delete(map.keys().next().value as string)
+  return value
+}
+
 function readModMeta(jar: string): FabricModJson | null {
-  return readFabricMeta(jar) ?? readForgeMeta(jar)
+  return cached(metaCache, jar, () => readFabricMeta(jar) ?? readForgeMeta(jar))
 }
 
 const IMAGE_ENTRY_RE = /\.(png|jpe?g|webp|gif)$/i
@@ -100,15 +118,17 @@ function iconCandidates(meta: FabricModJson | null): string[] {
 
 /** Ищет иконку мода внутри JAR: fabric.mod.json → icon, mods.toml → logoFile, иначе pack.png. */
 export function modIconEntry(jar: string, meta?: FabricModJson | null): string | null {
-  const info = meta ?? readModMeta(jar)
-  for (const candidate of iconCandidates(info)) {
-    try {
-      if (readZipFile(jar, candidate)) return candidate
-    } catch {
-      /* битый JAR — просто попробуем следующий вариант */
+  return cached(iconCache, jar, () => {
+    const info = meta ?? readModMeta(jar)
+    for (const candidate of iconCandidates(info)) {
+      try {
+        if (readZipFile(jar, candidate)) return candidate
+      } catch {
+        /* битый JAR — просто попробуем следующий вариант */
+      }
     }
-  }
-  return null
+    return null
+  })
 }
 
 const CONTENT_FOLDERS: Record<ContentKind, string> = {

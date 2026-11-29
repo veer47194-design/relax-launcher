@@ -3,6 +3,7 @@ import type { AppState, Instance, ProgressEvent } from '../shared/types'
 
 export type Page =
   | 'home'
+  | 'cosmetics'
   | 'instances'
   | 'versions'
   | 'mods'

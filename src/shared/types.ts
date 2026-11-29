@@ -342,6 +342,16 @@ export interface UpdateProgress {
   error?: string
 }
 
+export interface Cosmetic {
+  id: string
+  title: string
+  description: string
+  kind: 'weapon' | 'wings' | 'hat' | 'cape'
+  icon: string
+  colors: [string, string]
+  frames: number
+}
+
 export interface OptimizeMod {
   slug: string
   title: string
@@ -462,6 +472,7 @@ export interface RelaxApi {
     openExternal(url: string): Promise<void>
     pickDirectory(): Promise<string | null>
     pickFile(filters?: { name: string; extensions: string[] }[]): Promise<string | null>
+    cacheIcon(url: string): Promise<string | null>
     clipboard(text: string): Promise<void>
   }
   state: {
@@ -542,6 +553,12 @@ export interface RelaxApi {
   }
   diagnostics: {
     crash(instanceId: string): Promise<CrashAnalysis>
+  }
+  cosmetics: {
+    list(): Promise<Cosmetic[]>
+    current(instanceId: string): Promise<string | null>
+    apply(instanceId: string, id: string): Promise<void>
+    clear(instanceId: string): Promise<void>
   }
   update: {
     check(force?: boolean): Promise<UpdateInfo>

@@ -8,6 +8,7 @@ import { registerIpc } from './ipc'
 import { launcher } from './launch'
 import { p } from './paths'
 import { resolveScreenshot } from './screenshots'
+import { startBackgroundCheck } from './update'
 import { readZipFile } from './zip'
 
 app.setName('Relax Launcher')
@@ -114,6 +115,7 @@ if (!gotLock) {
     Menu.setApplicationMenu(null)
     initConfig()
     registerIpc()
+    startBackgroundCheck()
     protocol.handle('relax-bg', async (request) => {
       try {
         const url = new URL(request.url)
@@ -206,13 +208,18 @@ if (!gotLock) {
     }
   })
 
-  process.on('uncaughtException', (error) => {
-    console.error('[Relax] Необработанная ошибка:', error)
-  })
+  let lastDialogAt = 0
+  const reportFatal = (title: string, error: unknown) => {
+    console.error(`[Relax] ${title}:`, error)
+    // Не засыпаем пользователя диалогами при серии одинаковых ошибок.
+    if (Date.now() - lastDialogAt < 10000) return
+    lastDialogAt = Date.now()
+    const detail = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error)
+    dialog.showErrorBox(`Relax Launcher — ${title}`, detail.slice(0, 4000))
+  }
 
-  process.on('unhandledRejection', (reason) => {
-    console.error('[Relax] Необработанный промис:', reason)
-  })
+  process.on('uncaughtException', (error) => reportFatal('необработанная ошибка', error))
+  process.on('unhandledRejection', (reason) => reportFatal('необработанный промис', reason))
 
   void launcher
 }

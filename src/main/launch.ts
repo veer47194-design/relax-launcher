@@ -362,11 +362,8 @@ export class Launcher {
         }
         const exitAt = Date.now()
         const durationMs = exitAt - startedAt
-        try {
-          logStream.end()
-        } catch {
-          /* поток мог быть уже закрыт */
-        }
+        // Лог закроется позже, по событию close — туда ещё могут прийти
+        // буферизованные строки stdout/stderr.
         this.flushLogs(instanceId)
         this.running.delete(instanceId)
         let event: ExitEvent
@@ -423,6 +420,15 @@ export class Launcher {
         })
       }
 
+      logStream.on('error', (e) => console.error('[launch] log stream', e))
+      child.on('close', () => {
+        try {
+          logStream.end()
+        } catch {
+          /* поток мог быть уже закрыт */
+        }
+      })
+
       const makeHandler = (stream: 'stdout' | 'stderr') => {
         let buffer = ''
         return (chunk: Buffer) => {
@@ -431,7 +437,7 @@ export class Launcher {
           buffer = parts.pop() ?? ''
           for (const line of parts) {
             if (!line.trim()) continue
-            if (!logStream.write(`${line}\n`)) pauseForDrain()
+            if (logStream.writable && !logStream.write(`${line}\n`)) pauseForDrain()
             this.pushLog(instanceId, { instanceId, stream, line, at: Date.now() })
           }
         }
@@ -439,19 +445,28 @@ export class Launcher {
       stdout?.on('data', makeHandler('stdout'))
       stderr?.on('data', makeHandler('stderr'))
 
+      // Постоянный обработчик висит до await — иначе ошибка в микротаске между
+      // spawn и следующим слушателем становилась uncaught exception.
+      const onProcessError = (err: Error) => {
+        const message = `Процесс игры завершился с ошибкой: ${err.message}`
+        progress.fail(message)
+        void finish(-1, message).catch((e) => console.error('[launch] finish', e))
+      }
+      child.on('error', onProcessError)
+
       // Ждём именно событие spawn: при ошибке (нет Java, PATH, доступ) Node не шлёт exit,
       // и раньше лаунчер показывал «игра запущена», хотя процесс не создан.
       const spawnError = await new Promise<string | null>((resolve) => {
         const onSpawn = () => {
-          child.off('error', onError)
+          child.off('error', onSpawnError)
           resolve(null)
         }
-        const onError = (err: Error) => {
+        const onSpawnError = (err: Error) => {
           child.off('spawn', onSpawn)
           resolve(`Не удалось запустить Java: ${err.message}`)
         }
         child.once('spawn', onSpawn)
-        child.once('error', onError)
+        child.once('error', onSpawnError)
       })
 
       if (spawnError) {
@@ -461,11 +476,6 @@ export class Launcher {
         throw new Error(spawnError)
       }
 
-      child.on('error', (err) => {
-        const message = `Процесс игры завершился с ошибкой: ${err.message}`
-        progress.fail(message)
-        void finish(-1, message).catch((e) => console.error('[launch] finish', e))
-      })
       child.on('exit', (code) => {
         void finish(code).catch((e) => console.error('[launch] finish', e))
       })

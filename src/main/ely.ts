@@ -211,7 +211,8 @@ export async function elySkin(name: string): Promise<SkinInfo> {
   const data = (await res.json()) as {
     SKIN?: { url?: string; metadata?: { model?: string } }
   }
-  const url = data.SKIN?.url ?? null
+  // CSP пускает только https — textures.minecraft.net иногда приходит по http.
+  const url = data.SKIN?.url ? String(data.SKIN.url).replace(/^http:\/\//i, 'https://') : null
   return {
     name: nickname,
     url,

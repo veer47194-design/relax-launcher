@@ -16,6 +16,7 @@ const api: RelaxApi = {
     openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
     pickDirectory: () => ipcRenderer.invoke('app:pick-directory'),
     pickFile: (filters) => ipcRenderer.invoke('app:pick-file', filters),
+    cacheIcon: (url) => ipcRenderer.invoke('app:cache-icon', url),
     clipboard: (text) => ipcRenderer.invoke('app:clipboard', text),
   },
   state: {
@@ -98,6 +99,12 @@ const api: RelaxApi = {
   },
   diagnostics: {
     crash: (instanceId) => ipcRenderer.invoke('diagnostics:crash', instanceId),
+  },
+  cosmetics: {
+    list: () => ipcRenderer.invoke('cosmetics:list'),
+    current: (instanceId) => ipcRenderer.invoke('cosmetics:current', instanceId),
+    apply: (instanceId, id) => ipcRenderer.invoke('cosmetics:apply', instanceId, id),
+    clear: (instanceId) => ipcRenderer.invoke('cosmetics:clear', instanceId),
   },
   update: {
     check: (force) => ipcRenderer.invoke('update:check', force),

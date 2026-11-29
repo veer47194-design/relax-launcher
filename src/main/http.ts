@@ -33,6 +33,7 @@ export async function fetchJson<T>(url: string, opts: JsonOptions = {}): Promise
   const { timeoutMs = 30000, retries = 2, headers = {}, signal } = opts
   let lastError: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
+    let fatal = false
     const link = signal
       ? linkSignals([signal, AbortSignal.timeout(timeoutMs)])
       : { signal: AbortSignal.timeout(timeoutMs), dispose: () => {} }
@@ -44,7 +45,10 @@ export async function fetchJson<T>(url: string, opts: JsonOptions = {}): Promise
       if (!res.ok) {
         const body = await res.text().catch(() => '')
         const err = new Error(`HTTP ${res.status} ${res.statusText} — ${url}${body ? `\n${body.slice(0, 300)}` : ''}`)
-        if (res.status === 404 || res.status === 400) throw err
+        if (res.status === 404 || res.status === 400) {
+          fatal = true
+          throw err
+        }
         lastError = err
         if (res.status === 429 || res.status >= 500) {
           await sleep(500 * (attempt + 1))
@@ -54,6 +58,7 @@ export async function fetchJson<T>(url: string, opts: JsonOptions = {}): Promise
       }
       return (await res.json()) as T
     } catch (e) {
+      if (fatal || e instanceof SyntaxError) throw e
       if (signal?.aborted) throw new DownloadAbortedError()
       lastError = e
       if (attempt < retries) await sleep(400 * (attempt + 1))
@@ -123,8 +128,9 @@ export function hasActiveTransfers(): boolean {
  * Если файл уже на месте и хеш совпадает — ничего не делает.
  */
 export function downloadFile(url: string, dest: string, opts: DownloadOptions = {}): Promise<void> {
-  // В индексе ресурсов бывают разные имена с одинаковым хешем — не качаем один файл дважды.
-  const key = path.resolve(dest).toLowerCase()
+  // В индексе ресурсов бывают разные имена с одинаковым хешем — не качаем один файл дважды,
+  // но и не подменяем проверку: разные sha1/size для одного пути — разные задачи.
+  const key = `${path.resolve(dest).toLowerCase()}|${opts.sha1 ?? ''}|${opts.size ?? ''}`
   const running = inflight.get(key)
   if (running) return running
   activeTransfers++

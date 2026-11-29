@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { cx } from './api'
+import { api, cx } from './api'
 
 export { cx }
 
@@ -485,7 +485,11 @@ export function ConfirmButton({
 
 export function Head({ name, size = 40, className }: { name: string; size?: number; className?: string }) {
   const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [name])
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    setFailed(false)
+    setAttempt(0)
+  }, [name])
   const style = { width: size, height: size }
   if (failed) {
     return (
@@ -494,13 +498,18 @@ export function Head({ name, size = 40, className }: { name: string; size?: numb
       </span>
     )
   }
+  const base = `https://mc-heads.net/avatar/${encodeURIComponent(name)}/${Math.max(32, size * 2)}`
   return (
     <img
       className={cx('head', className)}
       style={style}
-      src={`https://mc-heads.net/avatar/${encodeURIComponent(name)}/${Math.max(32, size * 2)}`}
+      src={attempt > 0 ? `${base}?retry=${attempt}` : base}
       alt={name}
-      onError={() => setFailed(true)}
+      onLoad={() => setFailed(false)}
+      onError={() => {
+        if (attempt < 2) setAttempt((n) => n + 1)
+        else setFailed(true)
+      }}
       draggable={false}
     />
   )
@@ -510,17 +519,12 @@ export function Head({ name, size = 40, className }: { name: string; size?: numb
 export function ElyHead({ name, size = 40 }: { name: string; size?: number }) {
   const url = `https://skinsystem.ely.by/skins/${encodeURIComponent(name)}.png`
   const [failed, setFailed] = useState(false)
+  const [unit, setUnit] = useState(1)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     setFailed(false)
-    const image = new Image()
-    image.onload = () => setFailed(false)
-    image.onerror = () => setFailed(true)
-    image.src = url
-    return () => {
-      image.onload = null
-      image.onerror = null
-    }
+    setUnit(1)
   }, [url])
 
   const style = { width: size, height: size } as React.CSSProperties
@@ -532,18 +536,30 @@ export function ElyHead({ name, size = 40 }: { name: string; size?: number }) {
     )
   }
   return (
-    <span
-      className={cx('head', 'ely-head')}
-      style={
-        {
-          ...style,
-          '--head-size': `${size}px`,
-          backgroundImage: `url("${url}")`,
-        } as React.CSSProperties
-      }
-      title={name}
-      aria-label={name}
-    />
+    <span className={cx('head', 'ely-head')} style={style} title={name} aria-label={name}>
+      <img
+        src={attempt > 0 ? `${url}?retry=${attempt}` : url}
+        alt=""
+        draggable={false}
+        onLoad={(e) => {
+          setFailed(false)
+          setUnit(Math.max(1, e.currentTarget.naturalWidth / 64))
+        }}
+        onError={() => {
+          if (attempt < 2) setAttempt((n) => n + 1)
+          else setFailed(true)
+        }}
+        style={{
+          position: 'absolute',
+          left: -size * unit,
+          top: -size * unit,
+          width: size * 8 * unit,
+          height: size * 8 * unit,
+          maxWidth: 'none',
+          imageRendering: 'pixelated',
+        }}
+      />
+    </span>
   )
 }
 
@@ -559,7 +575,25 @@ export function RemoteIcon({
   radius?: number
 }) {
   const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [src])
+  const [local, setLocal] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let alive = true
+    setFailed(false)
+    setLocal(null)
+    if (!src) return
+    api.app
+      .cacheIcon(src)
+      .then((file) => {
+        if (alive && file) setLocal(file)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [src, attempt])
+
   if (!src || failed) {
     return (
       <span
@@ -570,13 +604,23 @@ export function RemoteIcon({
       </span>
     )
   }
+  const display = attempt > 0 && !local ? `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}` : local ?? src
   return (
     <img
       className="remote-icon"
-      src={src}
+      src={display}
       alt=""
       style={{ width: size, height: size, borderRadius: radius }}
-      onError={() => setFailed(true)}
+      onLoad={() => setFailed(false)}
+      onError={() => {
+        if (local) {
+          setLocal(null)
+          setAttempt((n) => n + 1)
+          return
+        }
+        if (attempt < 2) setAttempt((n) => n + 1)
+        else setFailed(true)
+      }}
       draggable={false}
     />
   )
