@@ -1,4 +1,4 @@
-name: Build Linux .deb
+name: Build Linux packages
 
 on:
   push:
@@ -30,15 +30,15 @@ jobs:
           sudo apt-get install -y ruby-full build-essential
           sudo gem install fpm --no-document
 
-      - name: Build .deb
+      - name: Build .deb and AppImage
         run: npm run dist:linux
 
-      - name: Show artifact
-        run: ls -lh release/*.deb
+      - name: Show artifacts
+        run: ls -lh release/*.deb release/*.AppImage
 
-      - name: Upload .deb to the matching release
+      - name: Upload Linux packages to the matching release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          gh release upload "v${VERSION}" release/*.deb --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "v${VERSION}" release/*.deb release/*.AppImage --repo "$GITHUB_REPOSITORY" --clobber
