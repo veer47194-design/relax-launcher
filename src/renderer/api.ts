@@ -84,5 +84,6 @@ export function loaderLabel(loader: string, loaderVersion?: string): string {
   if (loader === 'fabric') return `Fabric${loaderVersion ? ` ${loaderVersion}` : ''}`
   if (loader === 'forge') return `Forge${loaderVersion ? ` ${loaderVersion}` : ''}`
   if (loader === 'neoforge') return `NeoForge${loaderVersion ? ` ${loaderVersion}` : ''}`
+  if (loader === 'quilt') return `Quilt${loaderVersion ? ` ${loaderVersion}` : ''}`
   return 'Vanilla'
 }

@@ -47,6 +47,7 @@ export function defaultSettings(): Settings {
     fontFamily: 'default',
     reduceMotion: false,
     autoUpdate: true,
+    curseforgeKey: '',
   }
 }
 
@@ -127,7 +128,7 @@ class ConfigStore {
               ...i,
               playtimeMs: Number.isFinite(Number(i.playtimeMs)) ? Number(i.playtimeMs) : 0,
               memoryMb: i.memoryMb === undefined ? undefined : clampMemory(Number(i.memoryMb)),
-              loader: ['vanilla', 'fabric', 'forge', 'neoforge'].includes(String(i.loader))
+              loader: ['vanilla', 'fabric', 'forge', 'neoforge', 'quilt'].includes(String(i.loader))
                 ? i.loader
                 : 'vanilla',
             }))
@@ -239,6 +240,7 @@ class ConfigStore {
     if (!['default', 'segoe', 'mono', 'serif'].includes(next.fontFamily)) next.fontFamily = 'default'
     next.reduceMotion = !!next.reduceMotion
     next.autoUpdate = next.autoUpdate !== false
+    next.curseforgeKey = String(next.curseforgeKey ?? '').trim().slice(0, 200)
     if (!['off', 'balanced', 'aikar', 'zgc'].includes(next.gcPreset)) next.gcPreset = 'balanced'
     next.resolution.width = Number.isFinite(Number(next.resolution?.width))
       ? Math.max(320, Math.min(7680, Math.round(Number(next.resolution.width))))

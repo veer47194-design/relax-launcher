@@ -44,10 +44,24 @@ export async function latestForgeLoader(mcVersion: string): Promise<string> {
   return list[0].version
 }
 
-export function runInstaller(javaPath: string, installer: string, target: string, progress: Progress): Promise<void> {
+export function runInstaller(
+  javaPath: string,
+  installer: string,
+  target: string,
+  progress: Progress,
+): Promise<void> {
+  return runInstallerArgs(javaPath, ['-jar', installer, '--installClient', target], target, progress)
+}
+
+export function runInstallerArgs(
+  javaPath: string,
+  args: string[],
+  cwd: string,
+  progress: Progress,
+): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(javaPath, ['-jar', installer, '--installClient', target], {
-      cwd: target,
+    const child = spawn(javaPath, args, {
+      cwd,
       windowsHide: true,
       env: { ...process.env, JAVA_HOME: path.dirname(path.dirname(javaPath)) },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -74,7 +88,7 @@ export function runInstaller(javaPath: string, installer: string, target: string
       const detail = tail.slice(-6).join('\n')
       settle(
         new Error(
-          `Установщик Forge не ответил за 10 минут и был остановлен${detail ? `\n${detail}` : ''}`,
+          `Установщик не ответил за 10 минут и был остановлен${detail ? `\n${detail}` : ''}`,
         ),
       )
     }, 10 * 60 * 1000)
@@ -98,7 +112,7 @@ export function runInstaller(javaPath: string, installer: string, target: string
     child.stdout?.on('data', onData)
     child.stderr?.on('data', onData)
     child.on('error', (error) => {
-      settle(new Error(`Не удалось запустить установщик Forge: ${error.message}`))
+      settle(new Error(`Не удалось запустить установщик: ${error.message}`))
     })
     child.on('exit', (code) => {
       if (code === 0) {
@@ -106,7 +120,7 @@ export function runInstaller(javaPath: string, installer: string, target: string
         return
       }
       const detail = tail.slice(-8).join('\n')
-      settle(new Error(`Установщик Forge завершился с кодом ${code ?? '—'}${detail ? `\n${detail}` : ''}`))
+      settle(new Error(`Установщик завершился с кодом ${code ?? '—'}${detail ? `\n${detail}` : ''}`))
     })
   })
 }

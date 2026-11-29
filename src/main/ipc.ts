@@ -17,6 +17,13 @@ import { clampMemory, config, ensureInstanceDirs } from './config'
 import { forgetInstanceContent } from './content-manifest'
 import { applyCosmetic, clearCosmetic, COSMETICS, currentCosmetic } from './cosmetics'
 import { analyzeCrash } from './crash'
+import {
+  cfInstallMod,
+  cfInstallModpack,
+  cfSearch,
+  cfStatus,
+  type CfSearchParams,
+} from './curseforge'
 import { dirSize } from './dirsize'
 import { ensureDir, exists } from './fsutil'
 import { downloadFile } from './http'
@@ -35,6 +42,7 @@ import { detectSystemJava, listRuntimes, systemInfo } from './java'
 import { launcher } from './launch'
 import { findManifestVersion, getManifest, installVersion, installedVersions, removeVersion } from './mojang'
 import { latestNeoforgeLoader, neoforgeLoaders } from './neoforge'
+import { latestQuiltLoader, quiltLoaders } from './quilt'
 import { installModpack, installModpackFile } from './modpack'
 import { getProject, getVersions, searchProjects } from './modrinth'
 import { installMod, listMods, optimizeApply, optimizePlan, removeMod, toggleMod } from './mods'
@@ -68,6 +76,7 @@ const SETTINGS_KEYS: (keyof Settings)[] = [
   'fontFamily',
   'reduceMotion',
   'autoUpdate',
+  'curseforgeKey',
 ]
 
 function settingsPatch(patch: Partial<Settings>): Partial<Settings> {
@@ -157,6 +166,7 @@ export function registerIpc() {
   ipcMain.handle('versions:fabric-loaders', async (_e, mcVersion: string) => fabricLoaders(String(mcVersion)))
   ipcMain.handle('versions:forge-loaders', async (_e, mcVersion: string) => forgeLoaders(String(mcVersion)))
   ipcMain.handle('versions:neoforge-loaders', async (_e, mcVersion: string) => neoforgeLoaders(String(mcVersion)))
+  ipcMain.handle('versions:quilt-loaders', async () => quiltLoaders())
   ipcMain.handle('versions:install', async (_e, versionId: string) => {
     const id = String(versionId)
     await findManifestVersion(id)
@@ -219,7 +229,9 @@ export function registerIpc() {
           ? 'forge'
           : input.loader === 'neoforge'
             ? 'neoforge'
-            : 'vanilla'
+            : input.loader === 'quilt'
+              ? 'quilt'
+              : 'vanilla'
     let loaderVersion = input.loaderVersion
     if (loader === 'fabric') {
       const available = await fabricLoaders(mcVersion)
@@ -239,6 +251,13 @@ export function registerIpc() {
       if (!loaderVersion) loaderVersion = await latestNeoforgeLoader(mcVersion)
       if (!available.some((l) => l.version === loaderVersion)) {
         throw new Error('Выбранная версия NeoForge недоступна')
+      }
+    } else if (loader === 'quilt') {
+      const available = await quiltLoaders().catch(() => [])
+      if (available.length === 0) throw new Error('Quilt пока недоступен')
+      if (!loaderVersion) loaderVersion = await latestQuiltLoader()
+      if (!available.some((l) => l.version === loaderVersion)) {
+        throw new Error('Выбранная версия Quilt недоступна')
       }
     } else {
       loaderVersion = undefined
@@ -267,7 +286,7 @@ export function registerIpc() {
       await findManifestVersion(clean.mcVersion)
     }
     if (clean.loader !== undefined) {
-      const allowed = ['vanilla', 'fabric', 'forge', 'neoforge']
+      const allowed = ['vanilla', 'fabric', 'forge', 'neoforge', 'quilt']
       clean.loader = allowed.includes(String(clean.loader)) ? (clean.loader as Loader) : 'vanilla'
     }
     if (clean.memoryMb !== undefined) clean.memoryMb = clampMemory(Number(clean.memoryMb))
@@ -460,6 +479,17 @@ export function registerIpc() {
     } catch {
       return null
     }
+  })
+
+  ipcMain.handle('curseforge:status', async () => cfStatus())
+  ipcMain.handle('curseforge:search', async (_e, params: CfSearchParams) => cfSearch(params ?? {}))
+  ipcMain.handle('curseforge:install-mod', async (_e, instanceId: string, projectId: string) => {
+    await cfInstallMod(String(instanceId), String(projectId))
+  })
+  ipcMain.handle('curseforge:install-modpack', async (_e, projectId: string) => {
+    const instance = await cfInstallModpack(String(projectId))
+    pushState()
+    return { instance }
   })
 
   ipcMain.handle('cosmetics:list', async () => COSMETICS)

@@ -228,6 +228,9 @@ export default function Versions() {
                       <Button size="sm" variant="soft" onClick={() => openCreate(v.id, 'neoforge')}>
                         NeoForge
                       </Button>
+                      <Button size="sm" variant="soft" onClick={() => openCreate(v.id, 'quilt')}>
+                        Quilt
+                      </Button>
                     </div>
                   </div>
                 </div>

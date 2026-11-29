@@ -19,9 +19,10 @@ import {
 
 export default function Modpacks() {
   const { state, toast, refresh, selectInstance, go } = useApp()
+  const [source, setSource] = useState<'modrinth' | 'curseforge'>('modrinth')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<'downloads' | 'newest' | 'updated'>('downloads')
-  const [loader, setLoader] = useState<'' | 'fabric' | 'forge' | 'neoforge'>('')
+  const [loader, setLoader] = useState<'' | 'fabric' | 'forge' | 'neoforge' | 'quilt'>('')
   const [hits, setHits] = useState<MrSearchHit[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -35,14 +36,23 @@ export default function Modpacks() {
       const request = ++requestRef.current
       setLoading(true)
       try {
-        const result = await api.modrinth.search({
-          query,
-          type: 'modpack',
-          loader: loader || undefined,
-          offset,
-          limit: 24,
-          sort: query.trim() ? 'relevance' : sort,
-        })
+        const result =
+          source === 'curseforge'
+            ? await api.curseforge.search({
+                query,
+                kind: 'modpack',
+                loader: loader || undefined,
+                offset,
+                limit: 24,
+              })
+            : await api.modrinth.search({
+                query,
+                type: 'modpack',
+                loader: loader || undefined,
+                offset,
+                limit: 24,
+                sort: query.trim() ? 'relevance' : sort,
+              })
         if (request !== requestRef.current) return
         setHits((prev) => (reset ? result.hits : [...prev, ...result.hits]))
         setTotal(result.total_hits)
@@ -52,7 +62,7 @@ export default function Modpacks() {
         if (request === requestRef.current) setLoading(false)
       }
     },
-    [query, sort, loader, toast],
+    [query, sort, source, loader, toast],
   )
 
   useEffect(() => {
@@ -63,10 +73,14 @@ export default function Modpacks() {
   const install = async (hit: MrSearchHit) => {
     setInstalling(hit.project_id)
     try {
-      const result = await api.modpacks.install(hit.project_id)
+      const result =
+        source === 'curseforge'
+          ? await api.curseforge.installModpack(hit.project_id)
+          : await api.modpacks.install(hit.project_id)
+      const instance = 'instance' in result ? result.instance : result
       await refresh()
-      selectInstance(result.instance.id)
-      toast(`Сборка «${result.instance.name}» установлена`, 'ok')
+      selectInstance(instance.id)
+      toast(`Сборка «${instance.name}» установлена`, 'ok')
       go('instances')
     } catch (e) {
       toast(errText(e), 'err')
@@ -130,13 +144,25 @@ export default function Modpacks() {
         <Icon name="package" size={17} />
         <div className="grow">
           Сборка устанавливается со всеми модами и настройками. Поддерживаются Fabric, Forge,
-          NeoForge и Vanilla; Quilt пока не запускается.
+          NeoForge, Quilt и Vanilla.
         </div>
         <span className="banner-hint">Перетащите .mrpack в окно</span>
       </div>
 
       <div className="project-toolbar">
         <SearchInput value={query} onChange={setQuery} placeholder="Найти сборку: Better MC, Cobblemon…" />
+        <div style={{ width: 160 }}>
+          <Select
+            value={source}
+            onChange={(e) => {
+              setSource(e.target.value as 'modrinth' | 'curseforge')
+              setHits([])
+            }}
+          >
+            <option value="modrinth">Modrinth</option>
+            <option value="curseforge">CurseForge</option>
+          </Select>
+        </div>
         <div style={{ width: 180 }}>
           <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
             <option value="downloads">По популярности</option>
@@ -147,12 +173,13 @@ export default function Modpacks() {
         <div style={{ width: 180 }}>
           <Select
             value={loader}
-            onChange={(e) => setLoader(e.target.value as '' | 'fabric' | 'forge' | 'neoforge')}
+            onChange={(e) => setLoader(e.target.value as '' | 'fabric' | 'forge' | 'neoforge' | 'quilt')}
           >
             <option value="">Все загрузчики</option>
             <option value="fabric">Fabric</option>
             <option value="forge">Forge</option>
             <option value="neoforge">NeoForge</option>
+            <option value="quilt">Quilt</option>
           </Select>
         </div>
         <span className="tiny">{total > 0 ? `${fmtNumber(total)} сборок` : ''}</span>

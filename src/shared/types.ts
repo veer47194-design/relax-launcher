@@ -1,4 +1,4 @@
-export type Loader = 'vanilla' | 'fabric' | 'forge' | 'neoforge'
+export type Loader = 'vanilla' | 'fabric' | 'forge' | 'neoforge' | 'quilt'
 export type ContentKind = 'mod' | 'resourcepack' | 'shader'
 export type UiDensity = 'comfortable' | 'compact'
 export type FontFamily = 'default' | 'segoe' | 'mono' | 'serif'
@@ -50,6 +50,8 @@ export interface Settings {
   reduceMotion: boolean
   /** Автоматически проверять обновления лаунчера при запуске. */
   autoUpdate: boolean
+  /** Ключ CurseForge API для второго источника модов и сборок. */
+  curseforgeKey: string
 }
 
 export interface Account {
@@ -495,6 +497,7 @@ export interface RelaxApi {
     fabricLoaders(mcVersion: string): Promise<{ version: string; stable: boolean }[]>
     forgeLoaders(mcVersion: string): Promise<{ version: string; stable: boolean; channel: string }[]>
     neoforgeLoaders(mcVersion: string): Promise<{ version: string; stable: boolean; channel: string }[]>
+    quiltLoaders(): Promise<{ version: string; stable: boolean; channel: string }[]>
     install(versionId: string): Promise<{ cancelled: boolean; alreadyRunning?: boolean }>
     remove(versionId: string): Promise<void>
   }
@@ -553,6 +556,19 @@ export interface RelaxApi {
   }
   diagnostics: {
     crash(instanceId: string): Promise<CrashAnalysis>
+  }
+  curseforge: {
+    status(): Promise<{ configured: boolean; error?: string }>
+    search(params: {
+      query?: string
+      gameVersion?: string
+      loader?: Loader
+      kind?: 'mod' | 'modpack'
+      offset?: number
+      limit?: number
+    }): Promise<MrSearchResult>
+    installMod(instanceId: string, projectId: string): Promise<void>
+    installModpack(projectId: string): Promise<Instance>
   }
   cosmetics: {
     list(): Promise<Cosmetic[]>

@@ -53,6 +53,7 @@ function kindOf(id: string): string {
   if (id.startsWith('optimize:')) return 'Оптимизация'
   if (id.startsWith('forge:')) return 'Forge'
   if (id.startsWith('neoforge:')) return 'NeoForge'
+  if (id.startsWith('quilt:')) return 'Quilt'
   if (id.startsWith('ely:')) return 'Ely.by'
   return 'Загрузка'
 }

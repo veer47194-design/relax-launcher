@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.2.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-Setup-0.2.2.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.2.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-Portable-0.2.2.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.2.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-linux-0.2.2.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.2.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.2.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.2/Relax-Launcher-linux-0.2.2.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.3.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-Setup-0.2.3.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.3.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-Portable-0.2.3.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.3.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-linux-0.2.3.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.3.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.3.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-linux-0.2.3.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -44,7 +44,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 ### Игра
 
 - **Все версии Minecraft** — манифест Mojang, релизы и снапшоты; установленные версии можно проверить или удалить.
-- **Vanilla / Fabric / Forge / NeoForge** — Fabric из Fabric Meta, Forge и NeoForge через официальные installer'ы и BootstrapLauncher. Quilt пока не поддерживается.
+- **Vanilla / Fabric / Forge / NeoForge / Quilt** — Fabric из Fabric Meta, Forge, NeoForge и Quilt через официальные installer'ы и BootstrapLauncher.
 - **Java без головной боли** — рантаймы Mojang скачиваются автоматически, системные JDK находятся сами, свою Java можно указать вручную. На Linux скачанные бинарники получают бит исполнения, а symlink'и из манифеста создаются автоматически — автоподбор Java работает и в `.deb`, и в AppImage.
 - **Тонкая настройка запуска** — память, `-Xms/-Xmx`, пресеты GC (G1GC / Aikar / ZGC), свои JVM-флаги, размер окна и настоящий полноэкранный режим.
 - **Диагностика крашей** — причина из crash-report, время, топ подозреваемых модов и подсказки. Кнопка «Анализ краша» и копирование диагноза.
@@ -52,7 +52,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 ### Контент
 
-- **Modrinth** — моды, готовые сборки, ресурс-паки и шейдеры; поиск, сортировки, фильтры по версии MC и загрузчику.
+- **Modrinth + CurseForge** — моды и сборки из двух источников: переключатель прямо в каталоге. Для CurseForge нужен свой API-ключ (настройки «CurseForge»); ключ хранится локально. CurseForge-модпаки ставятся из `.zip` с `manifest.json`, файлы докачиваются через API.
 - **«Скачано» в каталоге** — установленные моды, сборки, паки и шейдеры помечаются зелёным бейджем и удаляются прямо из карточки; для сборки рядом есть кнопка «Открыть».
 - **Установка с зависимостями** — обязательные зависимости подтягиваются рекурсивно, `.jar` можно включать и выключать одним кликом.
 - **`.mrpack`** — импорт сборок с диска или перетаскиванием в окно; `overrides/` и `client-overrides/` распаковываются, поддерживается Vanilla/Fabric/Forge/NeoForge.

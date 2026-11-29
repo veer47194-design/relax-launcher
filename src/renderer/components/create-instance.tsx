@@ -17,6 +17,7 @@ const LOADER_SUFFIX: Record<Loader, string> = {
   fabric: ' Fabric',
   forge: ' Forge',
   neoforge: ' NeoForge',
+  quilt: ' Quilt',
 }
 
 export function CreateInstanceModal({
@@ -78,7 +79,9 @@ export function CreateInstanceModal({
         ? api.versions.forgeLoaders(mcVersion)
         : loader === 'neoforge'
           ? api.versions.neoforgeLoaders(mcVersion)
-          : api.versions.fabricLoaders(mcVersion)
+          : loader === 'quilt'
+            ? api.versions.quiltLoaders()
+            : api.versions.fabricLoaders(mcVersion)
     request
       .then((list) => {
         if (cancelled) return
@@ -203,7 +206,7 @@ export function CreateInstanceModal({
       <div className="field">
         <div className="field-label">
           <span>Загрузчик</span>
-          <small>Fabric — оптимизация, Forge/NeoForge — крупные модпаки</small>
+          <small>Fabric/Quilt — оптимизация и моды, Forge/NeoForge — крупные модпаки</small>
         </div>
         <div className="segmented">
           <button className={cx(loader === 'vanilla' && 'active')} onClick={() => setLoader('vanilla')}>
@@ -218,12 +221,15 @@ export function CreateInstanceModal({
           <button className={cx(loader === 'neoforge' && 'active')} onClick={() => setLoader('neoforge')}>
             NeoForge
           </button>
+          <button className={cx(loader === 'quilt' && 'active')} onClick={() => setLoader('quilt')}>
+            Quilt
+          </button>
         </div>
       </div>
 
       {loader !== 'vanilla' && (
         <Field
-          label={`Версия ${loader === 'forge' ? 'Forge' : loader === 'neoforge' ? 'NeoForge' : 'Fabric'}`}
+          label={`Версия ${loader === 'forge' ? 'Forge' : loader === 'neoforge' ? 'NeoForge' : loader === 'quilt' ? 'Quilt' : 'Fabric'}`}
           hint="По умолчанию выбирается рекомендованная сборка"
         >
           {loaders.length === 0 ? (
@@ -232,7 +238,9 @@ export function CreateInstanceModal({
                 ? 'Forge не предоставляет сборку для этой версии Minecraft — выберите другую версию.'
                 : loader === 'neoforge'
                   ? 'NeoForge ещё не поддерживает эту версию Minecraft — выберите другую.'
-                  : 'Fabric ещё не поддерживает эту версию — выберите другую.'}
+                  : loader === 'quilt'
+                    ? 'Quilt ещё не поддерживает эту версию Minecraft — выберите другую.'
+                    : 'Fabric ещё не поддерживает эту версию — выберите другую.'}
             </div>
           ) : (
             <Select value={loaderVersion} onChange={(e) => setLoaderVersion(e.target.value)}>

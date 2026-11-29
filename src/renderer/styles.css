@@ -304,6 +304,16 @@ body::after {
   opacity: 0.55;
 }
 
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* ==================== Иконки ==================== */
 
 .remote-icon {

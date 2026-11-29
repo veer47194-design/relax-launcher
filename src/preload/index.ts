@@ -39,6 +39,7 @@ const api: RelaxApi = {
     fabricLoaders: (mcVersion) => ipcRenderer.invoke('versions:fabric-loaders', mcVersion),
     forgeLoaders: (mcVersion) => ipcRenderer.invoke('versions:forge-loaders', mcVersion),
     neoforgeLoaders: (mcVersion) => ipcRenderer.invoke('versions:neoforge-loaders', mcVersion),
+    quiltLoaders: () => ipcRenderer.invoke('versions:quilt-loaders'),
     install: (versionId) => ipcRenderer.invoke('versions:install', versionId),
     remove: (versionId) => ipcRenderer.invoke('versions:remove', versionId),
   },
@@ -99,6 +100,13 @@ const api: RelaxApi = {
   },
   diagnostics: {
     crash: (instanceId) => ipcRenderer.invoke('diagnostics:crash', instanceId),
+  },
+  curseforge: {
+    status: () => ipcRenderer.invoke('curseforge:status'),
+    search: (params) => ipcRenderer.invoke('curseforge:search', params),
+    installMod: (instanceId, projectId) =>
+      ipcRenderer.invoke('curseforge:install-mod', instanceId, projectId),
+    installModpack: (projectId) => ipcRenderer.invoke('curseforge:install-modpack', projectId),
   },
   cosmetics: {
     list: () => ipcRenderer.invoke('cosmetics:list'),

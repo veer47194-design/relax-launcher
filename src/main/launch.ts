@@ -21,6 +21,7 @@ import { ensureDir } from './fsutil'
 import { selectJava } from './java'
 import { sanitizeModFileNames } from './mods'
 import { ensureNeoforgeVersion } from './neoforge'
+import { ensureQuiltVersion } from './quilt'
 import { defaultFeatures, installVersion, materializeLegacyResources, rulesAllow } from './mojang'
 import { p } from './paths'
 import { Progress, broadcast } from './progress'
@@ -236,7 +237,7 @@ export class Launcher {
     if (!account) throw new Error('Сначала добавьте аккаунт во вкладке «Аккаунты»')
 
     await ensureInstanceDirs(instanceId)
-    if (instance.loader === 'forge' || instance.loader === 'neoforge') {
+    if (instance.loader === 'forge' || instance.loader === 'neoforge' || instance.loader === 'quilt') {
       // Чинимlegacy-паки: имена с `[1.20.1]` ломают JPMS-модули Forge.
       const renamed = await sanitizeModFileNames(instanceId)
       if (renamed.length > 0) {
@@ -290,6 +291,15 @@ export class Launcher {
         )
         versionId = neo.id
         if (instance.loaderVersion !== neo.loader) cfg.updateInstance(instanceId, { loaderVersion: neo.loader })
+      } else if (instance.loader === 'quilt') {
+        const quilt = await ensureQuiltVersion(
+          instance.mcVersion,
+          instance.loaderVersion,
+          progress,
+          instance.javaPath,
+        )
+        versionId = quilt.id
+        if (instance.loaderVersion !== quilt.loader) cfg.updateInstance(instanceId, { loaderVersion: quilt.loader })
       }
 
       const installed = await installVersion(versionId, progress)
@@ -326,7 +336,9 @@ export class Launcher {
             ? `Forge ${instance.loaderVersion ?? ''}`.trim()
             : instance.loader === 'neoforge'
               ? `NeoForge ${instance.loaderVersion ?? ''}`.trim()
-              : 'Vanilla'
+              : instance.loader === 'quilt'
+                ? `Quilt ${instance.loaderVersion ?? ''}`.trim()
+                : 'Vanilla'
 
       progress.phase('launch')
       progress.note(`Java ${java.java.major} · ${instance.memoryMb ?? settings.memoryMb} МБ ОЗУ`)

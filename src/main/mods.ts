@@ -265,7 +265,7 @@ async function installModFile(
 
   const project = await getProject(projectId)
   if (kind === 'mod' && instance.loader === 'vanilla') {
-    throw new Error('Моды можно устанавливать только в сборки Fabric, Forge или NeoForge')
+    throw new Error('Моды можно устанавливать только в сборки Fabric, Forge, NeoForge или Quilt')
   }
 
   const versions = await getVersions(
@@ -275,7 +275,13 @@ async function installModFile(
   )
   if (versions.length === 0) {
     const loaderName =
-      instance.loader === 'forge' ? 'Forge' : instance.loader === 'neoforge' ? 'NeoForge' : 'Fabric'
+      instance.loader === 'forge'
+        ? 'Forge'
+        : instance.loader === 'neoforge'
+          ? 'NeoForge'
+          : instance.loader === 'quilt'
+            ? 'Quilt'
+            : 'Fabric'
     const suffix = kind === 'mod' ? ` (${loaderName})` : ''
     skipped.push(`${project.title} — нет версии для ${instance.mcVersion}${suffix}`)
     return

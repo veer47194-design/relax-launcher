@@ -44,6 +44,9 @@ export default function Settings() {
   const [fontSize, setFontSize] = useState(s.fontSize)
   const [wallpaperOpacity, setWallpaperOpacity] = useState(Math.round(s.wallpaperOpacity * 100))
   const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [cfKey, setCfKey] = useState(s.curseforgeKey ?? '')
+  const [cfState, setCfState] = useState<{ configured: boolean; error?: string } | null>(null)
+  const [cfBusy, setCfBusy] = useState(false)
 
   const pending = useRef<Partial<SettingsType>>({})
   const timer = useRef<number | null>(null)
@@ -61,6 +64,7 @@ export default function Settings() {
     setJvmArgs(s.customJvmArgs)
     setFontSize(s.fontSize)
     setWallpaperOpacity(Math.round(s.wallpaperOpacity * 100))
+    setCfKey(s.curseforgeKey ?? '')
   }, [
     s.memoryMb,
     s.downloadConcurrency,
@@ -69,6 +73,7 @@ export default function Settings() {
     s.customJvmArgs,
     s.fontSize,
     s.wallpaperOpacity,
+    s.curseforgeKey,
   ])
 
   const update = async (patch: Partial<SettingsType>) => {
@@ -106,6 +111,24 @@ export default function Settings() {
       toast(errText(e), 'err')
     } finally {
       setCheckingUpdate(false)
+    }
+  }
+
+  const checkCf = async () => {
+    setCfBusy(true)
+    try {
+      const status = await api.curseforge.status()
+      setCfState(status)
+      toast(
+        status.configured
+          ? 'CurseForge API подключён'
+          : status.error ?? 'CurseForge API недоступен',
+        status.configured ? 'ok' : 'err',
+      )
+    } catch (e) {
+      toast(errText(e), 'err')
+    } finally {
+      setCfBusy(false)
     }
   }
 
@@ -684,6 +707,66 @@ export default function Settings() {
               </Button>
               <Button variant="outline" onClick={changeRoot}>
                 Изменить
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="settings-card">
+          <div className="settings-card-head">
+            <div className="settings-icon">
+              <Icon name="grid" size={18} />
+            </div>
+            <div>
+              <h3>CurseForge</h3>
+              <p>Второй источник модов и сборок рядом с Modrinth</p>
+            </div>
+          </div>
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <strong>API-ключ CurseForge</strong>
+              <span>
+                Нужен для поиска и установки. Получить можно в{' '}
+                <button
+                  className="link-button"
+                  onClick={() =>
+                    api.app.openExternal('https://curseforge.overwolf.com/developers/')
+                  }
+                >
+                  панели разработчика CurseForge
+                </button>
+                . Ключ хранится только локально.
+              </span>
+            </div>
+            <div className="settings-row-control wide">
+              <input
+                className="input"
+                type="password"
+                style={{ width: 260 }}
+                value={cfKey}
+                placeholder="Вставьте ключ"
+                spellCheck={false}
+                onChange={(e) => {
+                  setCfKey(e.target.value)
+                  queue({ curseforgeKey: e.target.value })
+                }}
+              />
+            </div>
+          </div>
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <strong>Подключение</strong>
+              <span>
+                {cfState
+                  ? cfState.configured
+                    ? 'API отвечает — можно искать моды и сборки'
+                    : cfState.error ?? 'API недоступен'
+                  : 'Нажмите «Проверить», чтобы увидеть статус'}
+              </span>
+            </div>
+            <div className="settings-row-control">
+              <Button size="sm" variant="soft" loading={cfBusy} onClick={checkCf}>
+                Проверить
               </Button>
             </div>
           </div>

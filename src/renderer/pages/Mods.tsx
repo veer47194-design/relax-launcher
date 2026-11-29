@@ -99,7 +99,7 @@ export default function Mods({
         <EmptyState
           icon="puzzle"
           title="Сначала создайте сборку"
-          text="Моды устанавливаются в конкретную сборку. Создайте сборку Fabric, Forge или NeoForge — и каталог Modrinth станет доступен."
+          text="Моды устанавливаются в конкретную сборку. Создайте сборку Fabric, Forge, NeoForge или Quilt — и каталог Modrinth станет доступен."
           action={
             <Button variant="primary" icon="plus" onClick={() => go('instances')}>
               Перейти к сборкам
@@ -162,7 +162,7 @@ export default function Mods({
         <div className="info-banner warn" style={{ marginBottom: 16 }}>
           <Icon name="alert" size={17} />
           <div className="grow">
-            В сборке Vanilla нельзя использовать моды. Создайте сборку с Fabric, Forge или NeoForge —
+            В сборке Vanilla нельзя использовать моды. Создайте сборку с Fabric, Forge, NeoForge или Quilt —
             моды станут доступны.
           </div>
           <Button size="sm" variant="soft" onClick={() => go('instances')}>
@@ -215,6 +215,7 @@ function CatalogTab({
   onChanged: () => void
 }) {
   const { toast } = useApp()
+  const [source, setSource] = useState<'modrinth' | 'curseforge'>('modrinth')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<'downloads' | 'newest' | 'updated'>('downloads')
   const [hits, setHits] = useState<MrSearchHit[]>([])
@@ -224,21 +225,39 @@ function CatalogTab({
   const [removing, setRemoving] = useState<string | null>(null)
   const requestRef = useRef(0)
 
+  const loader =
+    instance.loader === 'forge'
+      ? 'forge'
+      : instance.loader === 'neoforge'
+        ? 'neoforge'
+        : instance.loader === 'quilt'
+          ? 'quilt'
+          : 'fabric'
+
   const load = useCallback(
     async (offset: number, reset: boolean) => {
       const request = ++requestRef.current
       setLoading(true)
       try {
-        const result = await api.modrinth.search({
-          query,
-          type: 'mod',
-          gameVersion: instance.mcVersion,
-          loader:
-            instance.loader === 'forge' ? 'forge' : instance.loader === 'neoforge' ? 'neoforge' : 'fabric',
-          offset,
-          limit: 24,
-          sort: query.trim() ? 'relevance' : sort,
-        })
+        const result =
+          source === 'curseforge'
+            ? await api.curseforge.search({
+                query,
+                gameVersion: instance.mcVersion,
+                loader,
+                kind: 'mod',
+                offset,
+                limit: 24,
+              })
+            : await api.modrinth.search({
+                query,
+                type: 'mod',
+                gameVersion: instance.mcVersion,
+                loader,
+                offset,
+                limit: 24,
+                sort: query.trim() ? 'relevance' : sort,
+              })
         if (request !== requestRef.current) return
         setHits((prev) => (reset ? result.hits : [...prev, ...result.hits]))
         setTotal(result.total_hits)
@@ -248,7 +267,7 @@ function CatalogTab({
         if (request === requestRef.current) setLoading(false)
       }
     },
-    [query, sort, instance.mcVersion, instance.loader, toast],
+    [query, sort, source, instance.mcVersion, loader, toast],
   )
 
   useEffect(() => {
@@ -259,7 +278,8 @@ function CatalogTab({
   const install = async (hit: MrSearchHit) => {
     setInstalling(hit.project_id)
     try {
-      await api.mods.install(instance.id, hit.project_id)
+      if (source === 'curseforge') await api.curseforge.installMod(instance.id, hit.project_id)
+      else await api.mods.install(instance.id, hit.project_id)
       toast(`«${hit.title}» установлен`, 'ok')
       onChanged()
     } catch (e) {
@@ -287,6 +307,18 @@ function CatalogTab({
     <div>
       <div className="project-toolbar">
         <SearchInput value={query} onChange={setQuery} placeholder="Название мода, например Sodium" />
+        <div style={{ width: 160 }}>
+          <Select
+            value={source}
+            onChange={(e) => {
+              setSource(e.target.value as 'modrinth' | 'curseforge')
+              setHits([])
+            }}
+          >
+            <option value="modrinth">Modrinth</option>
+            <option value="curseforge">CurseForge</option>
+          </Select>
+        </div>
         <div style={{ width: 180 }}>
           <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
             <option value="downloads">По популярности</option>
