@@ -42,6 +42,7 @@ export function runtimePlatform(): string {
     return process.arch === 'ia32' ? 'windows-x86' : 'windows-x64'
   }
   if (process.platform === 'darwin') return process.arch === 'arm64' ? 'mac-os-arm64' : 'mac-os'
+  if (process.arch === 'arm64') return 'linux-arm64'
   return process.arch === 'ia32' ? 'linux-i386' : 'linux'
 }
 
@@ -197,12 +198,16 @@ export async function ensureMojangRuntime(component: string, progress: Progress)
   await downloadFile(entry.manifest.url, manifestFile, { sha1: entry.manifest.sha1, size: entry.manifest.size })
 
   const filesJson = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8')) as RuntimeFilesJson
-  const files = Object.entries(filesJson.files).filter(
-    (entry): entry is [string, { type: 'file'; downloads: { raw: DownloadInfo } }] =>
+  const allEntries = Object.entries(filesJson.files)
+  const files = allEntries.filter(
+    (entry): entry is [string, { type: 'file'; downloads: { raw: DownloadInfo }; executable?: boolean }] =>
       entry[1].type === 'file' && !!entry[1].downloads?.raw,
   )
+  const links = allEntries.filter(
+    (entry): entry is [string, { type: 'link'; target?: string }] => entry[1].type === 'link',
+  )
 
-  progress.phase('java', files.length)
+  progress.phase('java', files.length + links.length)
   let done = 0
   await mapLimit(
     files,
@@ -213,10 +218,30 @@ export async function ensureMojangRuntime(component: string, progress: Progress)
         sha1: meta.downloads.raw.sha1,
         size: meta.downloads.raw.size,
       })
+      // На Linux бинарники из манифеста приходят без бита executor —
+      // без chmod java не запускается и авто-undert сохраняется «не работает».
+      if (meta.executable && process.platform !== 'win32') {
+        await fs.promises.chmod(target, 0o755).catch(() => {})
+      }
       done++
     },
     (n, total) => progress.set(n, total, `Java ${entry.version.name} · файлы ${n} / ${total}`),
   )
+
+  for (const [relative, meta] of links) {
+    const target = safeJoin(dir, relative)
+    if (!meta.target) continue
+    try {
+      await ensureDir(path.dirname(target))
+      await fs.promises.unlink(target).catch(() => {})
+      // target из манифеста тоже может быть относительным путём внутри рантайма.
+      await fs.promises.symlink(safeJoin(dir, meta.target), target, 'file')
+    } catch (e) {
+      console.warn('[java] не удалось создать symlink', relative, (e as Error).message)
+    }
+    done++
+    progress.set(done, files.length + links.length, `Java ${entry.version.name} · ссылки ${done}`)
+  }
 
   javaInfoCache.delete(exe)
   const info = await parseJava(exe, 'mojang')

@@ -97,7 +97,8 @@ class ConfigStore {
   private load(): ConfigData {
     const defaults: ConfigData = { settings: defaultSettings(), accounts: [], instances: [] }
     try {
-      const raw = JSON.parse(fs.readFileSync(this.file, 'utf8')) as Partial<ConfigData>
+      const text = fs.readFileSync(this.file, 'utf8').replace(/^\uFEFF/, '')
+      const raw = JSON.parse(text) as Partial<ConfigData>
       const settings = { ...defaults.settings, ...(raw.settings ?? {}) }
       settings.resolution = { ...defaults.settings.resolution, ...(raw.settings?.resolution ?? {}) }
       settings.memoryMb = clampMemory(settings.memoryMb)
