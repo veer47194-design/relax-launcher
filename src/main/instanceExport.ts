@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Instance } from '../shared/types'
+import type { Instance, Loader, MrpackIndex } from '../shared/types'
+import { contentProjectMap } from './content-manifest'
+import { mapLimit } from './http'
+import { getVersions, pickFile } from './modrinth'
 import { p } from './paths'
 import type { Progress } from './progress'
 import { writeZip, type ZipWriteEntry } from './zip'
@@ -10,6 +13,8 @@ export interface InstanceExportOptions {
   includeSaves?: boolean
   /** Добавить папку screenshots. */
   includeScreenshots?: boolean
+  /** Стандартный .mrpack вместо собственного .zip. */
+  format?: 'zip' | 'mrpack'
 }
 
 export interface InstanceExportResult {
@@ -51,6 +56,12 @@ interface CollectedFile {
   mtime: Date
 }
 
+function loaderDependencyKey(loader: Loader): string {
+  if (loader === 'fabric') return 'fabric-loader'
+  if (loader === 'quilt') return 'quilt-loader'
+  return loader
+}
+
 async function collectDir(base: string, relDir: string, out: CollectedFile[]) {
   const full = path.join(base, relDir)
   let entries: fs.Dirent[]
@@ -76,6 +87,45 @@ async function collectDir(base: string, relDir: string, out: CollectedFile[]) {
       }
     }
   }
+}
+
+/**
+ * Для модов, скачанных через лаунчер, пытаемся найти официальную ссылку Modrinth.
+ * Не нашли — файл просто уедет в overrides, сборка останется рабочей.
+ */
+async function resolveHostedMods(
+  instance: Instance,
+  files: CollectedFile[],
+): Promise<Map<string, MrpackIndex['files'][number]>> {
+  const hosted = new Map<string, MrpackIndex['files'][number]>()
+  const candidates = files.filter(
+    (f) => f.rel.startsWith('mods/') && /\.(jar|zip)$/i.test(f.rel) && !/\.disabled$/i.test(f.rel),
+  )
+  if (candidates.length === 0) return hosted
+
+  const projectMap = await contentProjectMap(instance.id, 'mod')
+  await mapLimit(candidates, 4, async (file) => {
+    const base = path.posix.basename(file.rel)
+    const projectId = projectMap.get(base)
+    if (!projectId) return
+    try {
+      const versions = await getVersions(projectId, instance.mcVersion, instance.loader)
+      const version = versions.find((v) => v.files.some((f) => f.filename === base)) ?? versions[0]
+      if (!version) return
+      const picked = version.files.find((f) => f.filename === base) ?? pickFile(version)
+      if (!picked?.url) return
+      hosted.set(file.rel, {
+        path: file.rel,
+        hashes: { sha1: picked.hashes.sha1 },
+        downloads: [picked.url],
+        fileSize: picked.size || file.size,
+        env: { client: 'required', server: 'required' },
+      })
+    } catch {
+      /* сеть недоступна или проект удалён — файл останется в overrides */
+    }
+  })
+  return hosted
 }
 
 export async function exportInstance(
@@ -118,15 +168,45 @@ export async function exportInstance(
     includesSaves: !!options.includeSaves,
     files: files.length,
   }
+  const manifestData = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
 
-  const entries: ZipWriteEntry[] = [
-    {
-      name: 'relax-pack.json',
-      data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`, 'utf8'),
+  const entries: ZipWriteEntry[] = []
+  if (options.format === 'mrpack') {
+    progress.note('Поиск ссылок на моды Modrinth')
+    const hosted = await resolveHostedMods(instance, files)
+
+    const dependencies: Record<string, string> = { minecraft: instance.mcVersion }
+    if (instance.loader !== 'vanilla' && instance.loaderVersion) {
+      dependencies[loaderDependencyKey(instance.loader)] = instance.loaderVersion
+    }
+    const index: MrpackIndex = {
+      formatVersion: 1,
+      game: 'minecraft',
+      versionId:
+        instance.loader !== 'vanilla' && instance.loaderVersion
+          ? `${instance.mcVersion}-${instance.loader}-${instance.loaderVersion}`
+          : instance.mcVersion,
+      name: instance.name,
+      summary: `Сборка ${instance.name} · экспорт Relax Launcher`,
+      files: [...hosted.values()],
+      dependencies,
+    }
+    entries.push({
+      name: 'modrinth.index.json',
+      data: Buffer.from(`${JSON.stringify(index, null, 2)}\n`, 'utf8'),
       mtime: new Date(),
-    },
-    ...files.map((file) => ({ name: file.rel, file: file.abs, mtime: file.mtime })),
-  ]
+    })
+    for (const file of files) {
+      if (hosted.has(file.rel)) continue
+      entries.push({ name: `overrides/${file.rel}`, file: file.abs, mtime: file.mtime })
+    }
+    entries.push({ name: 'overrides/relax-pack.json', data: manifestData, mtime: new Date() })
+  } else {
+    entries.push({ name: 'relax-pack.json', data: manifestData, mtime: new Date() })
+    for (const file of files) {
+      entries.push({ name: file.rel, file: file.abs, mtime: file.mtime })
+    }
+  }
 
   const total = entries.length
   progress.phase('export', total)

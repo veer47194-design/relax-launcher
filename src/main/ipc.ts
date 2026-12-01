@@ -41,12 +41,14 @@ import { exportInstance } from './instanceExport'
 import { detectSystemJava, listRuntimes, systemInfo } from './java'
 import { launcher } from './launch'
 import { findManifestVersion, getManifest, installVersion, installedVersions, removeVersion } from './mojang'
+import { microsoftCancel, microsoftDevicePoll, microsoftDeviceStart } from './microsoft'
 import { latestNeoforgeLoader, neoforgeLoaders } from './neoforge'
 import { latestQuiltLoader, quiltLoaders } from './quilt'
 import { installModpack, installModpackFile } from './modpack'
 import { getProject, getVersions, searchProjects } from './modrinth'
 import { installMod, listMods, optimizeApply, optimizePlan, removeMod, toggleMod } from './mods'
 import { p } from './paths'
+import { preflightInstance } from './preflight'
 import { Progress, broadcast } from './progress'
 import { listScreenshots, removeScreenshot, resolveScreenshot } from './screenshots'
 import { checkForUpdate, downloadUpdate, installUpdate, openReleasePage } from './update'
@@ -149,6 +151,14 @@ export function registerIpc() {
     broadcast('state', state)
     return state
   })
+  ipcMain.handle('accounts:ms-start', async () => microsoftDeviceStart())
+  ipcMain.handle('accounts:ms-poll', async () => {
+    const session = await microsoftDevicePoll()
+    const state = config().addMicrosoftAccount(session)
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('accounts:ms-cancel', () => microsoftCancel())
   ipcMain.handle('accounts:remove', (_e, id: string) => {
     const state = config().removeAccount(String(id))
     broadcast('state', state)
@@ -354,10 +364,17 @@ export function registerIpc() {
         .trim()
         .slice(0, 60) || instance.id
 
+    const mrpack = options?.format === 'mrpack'
+    const ext = mrpack ? 'mrpack' : 'zip'
     const picked = await dialog.showSaveDialog({
       title: 'Экспорт сборки',
-      defaultPath: path.join(app.getPath('documents'), `${safeName}.zip`),
-      filters: [{ name: 'ZIP-архив', extensions: ['zip'] }],
+      defaultPath: path.join(app.getPath('documents'), `${safeName}.${ext}`),
+      filters: mrpack
+        ? [
+            { name: 'Modrinth модпак', extensions: ['mrpack'] },
+            { name: 'ZIP-архив', extensions: ['zip'] },
+          ]
+        : [{ name: 'ZIP-архив', extensions: ['zip'] }],
     })
     if (picked.canceled || !picked.filePath) return { cancelled: true }
 
@@ -367,7 +384,7 @@ export function registerIpc() {
       const result = await exportInstance(
         instance,
         picked.filePath,
-        { includeSaves: !!options?.includeSaves },
+        { includeSaves: !!options?.includeSaves, format: mrpack ? 'mrpack' : 'zip' },
         progress,
       )
       progress.done(`${result.files} файлов · ${(result.bytes / 1024 / 1024).toFixed(1)} МБ`)
@@ -401,6 +418,9 @@ export function registerIpc() {
   ipcMain.handle('launch:stop', (_e, instanceId: string) => {
     launcher.stop(String(instanceId))
   })
+  ipcMain.handle('launch:preflight', async (_e, instanceId: string) =>
+    preflightInstance(config().getInstance(String(instanceId))),
+  )
   ipcMain.handle('launch:running', async () => launcher.runningIds())
 
   ipcMain.handle('modrinth:search', async (_e, params: SearchParams) => {

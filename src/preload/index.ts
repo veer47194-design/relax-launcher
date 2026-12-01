@@ -29,6 +29,9 @@ const api: RelaxApi = {
   accounts: {
     add: (name) => ipcRenderer.invoke('accounts:add', name),
     elyLogin: (login, password, totp) => ipcRenderer.invoke('accounts:ely-login', login, password, totp),
+    microsoftStart: () => ipcRenderer.invoke('accounts:ms-start'),
+    microsoftPoll: () => ipcRenderer.invoke('accounts:ms-poll'),
+    microsoftCancel: () => ipcRenderer.invoke('accounts:ms-cancel'),
     remove: (id) => ipcRenderer.invoke('accounts:remove', id),
     select: (id) => ipcRenderer.invoke('accounts:select', id),
     skin: (name) => ipcRenderer.invoke('accounts:skin', name),
@@ -60,6 +63,7 @@ const api: RelaxApi = {
     start: (instanceId) => ipcRenderer.invoke('launch:start', instanceId),
     stop: (instanceId) => ipcRenderer.invoke('launch:stop', instanceId),
     running: () => ipcRenderer.invoke('launch:running'),
+    preflight: (instanceId) => ipcRenderer.invoke('launch:preflight', instanceId),
   },
   modrinth: {
     search: (params) => ipcRenderer.invoke('modrinth:search', params),

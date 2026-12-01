@@ -19,11 +19,13 @@ import { ensureFabricVersion } from './fabric'
 import { ensureForgeVersion } from './forge'
 import { ensureDir } from './fsutil'
 import { selectJava } from './java'
+import { refreshMicrosoftAccount } from './microsoft'
 import { sanitizeModFileNames } from './mods'
 import { ensureNeoforgeVersion } from './neoforge'
 import { ensureQuiltVersion } from './quilt'
 import { defaultFeatures, installVersion, materializeLegacyResources, rulesAllow } from './mojang'
 import { p } from './paths'
+import { preflightInstance } from './preflight'
 import { Progress, broadcast } from './progress'
 
 const MAX_LOG_LINES = 6000
@@ -114,6 +116,7 @@ export function buildLaunchPlan(
   javaMajor: number,
   account: { name: string; uuid: string; accessToken?: string },
   elyAgentPath?: string | null,
+  userType?: string,
 ): LaunchPlan {
   const version: ResolvedVersion = installed.version
   const gameDir = p.instance(instance.id)
@@ -140,7 +143,7 @@ export function buildLaunchPlan(
     auth_session: `token:${token}:${account.uuid}`,
     clientid: '',
     auth_xuid: '',
-    user_type: account.accessToken ? 'mojang' : 'legacy',
+    user_type: userType ?? (account.accessToken ? 'mojang' : 'legacy'),
     version_type: version.type,
     natives_directory: installed.nativesDir,
     launcher_name: 'RelaxLauncher',
@@ -252,6 +255,26 @@ export class Launcher {
     const progress = new Progress(`launch:${instanceId}`, `Запуск «${instance.name}»`)
 
     try {
+      progress.phase('checks', 1)
+      progress.note('Проверка модов сборки')
+      const report = await preflightInstance(instance)
+      if (report.errors.length > 0) {
+        const details = report.errors
+          .slice(0, 5)
+          .map((issue) => `• ${issue.file}: ${issue.message}`)
+          .join('\n')
+        const rest = report.errors.length > 5 ? `\n… и ещё ${report.errors.length - 5}` : ''
+        throw new Error(`Проверка сборки не прошла:\n${details}${rest}`)
+      }
+      for (const warning of report.warnings) {
+        this.pushLog(instanceId, {
+          instanceId,
+          stream: 'system',
+          at: Date.now(),
+          line: `[Relax] Проверка сборки: ${warning.file} — ${warning.message}`,
+        })
+      }
+
       let elyAgentPath: string | null = null
       if (account.type === 'ely') {
         progress.phase('ely', 1)
@@ -264,8 +287,25 @@ export class Launcher {
           clientToken: refreshed.clientToken,
           lastLogin: refreshed.lastLogin,
         })
-        account = refreshed
+        account = { ...account, ...refreshed }
         elyAgentPath = await ensureAuthlibInjector(progress)
+      } else if (account.type === 'microsoft') {
+        progress.phase('microsoft', 1)
+        // Токен Minecraft живёт сутки; обновляем за 12 часов до конца срока.
+        if (!account.refreshToken || (account.tokenExpiresAt ?? 0) < Date.now() + 12 * 3600 * 1000) {
+          progress.note('Обновление сессии Microsoft')
+          const refreshed = await refreshMicrosoftAccount(account)
+          cfg.updateAccount(account.id, {
+            name: refreshed.name,
+            uuid: refreshed.uuid,
+            accessToken: refreshed.accessToken,
+            refreshToken: refreshed.refreshToken,
+            tokenExpiresAt: refreshed.tokenExpiresAt,
+            xuid: refreshed.xuid,
+            lastLogin: Date.now(),
+          })
+          account = { ...account, ...refreshed }
+        }
       }
 
       let versionId = instance.mcVersion
@@ -323,6 +363,7 @@ export class Launcher {
         java.java.major,
         account,
         elyAgentPath,
+        account.type === 'microsoft' ? 'msa' : undefined,
       )
 
       if (installed.mapToResources) {
@@ -346,7 +387,7 @@ export class Launcher {
         instanceId,
         stream: 'system',
         at: Date.now(),
-        line: `[Relax] Minecraft ${instance.mcVersion} · ${loaderLabel} · Java ${java.java.version}${java.note ? ` (${java.note})` : ''}${account.type === 'ely' ? ' · Ely.by' : ''}`,
+        line: `[Relax] Minecraft ${instance.mcVersion} · ${loaderLabel} · Java ${java.java.version}${java.note ? ` (${java.note})` : ''}${account.type === 'ely' ? ' · Ely.by' : account.type === 'microsoft' ? ' · Microsoft' : ''}`,
       })
 
       const logFile = path.join(p.logs(), `${instanceId}-${new Date().toISOString().replace(/[:.]/g, '-')}.log`)

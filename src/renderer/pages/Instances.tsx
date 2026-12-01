@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { api, fmtPlaytime, loaderLabel, timeAgo } from '../api'
+import { api, errText, fmtPlaytime, loaderLabel, timeAgo } from '../api'
 import { useApp } from '../context'
 import { Badge, Button, Card, EmptyState, IconButton, PageHeader } from '../ui'
 import { CreateInstanceModal } from '../components/create-instance'
 import { InstanceSettingsModal } from '../components/instance-settings'
 
 export default function Instances() {
-  const { state, selectInstance, instance, running, launching, start, stop, go, openConsole } = useApp()
+  const { state, selectInstance, instance, running, launching, start, stop, go, openConsole, toast } = useApp()
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
 
@@ -17,6 +17,24 @@ export default function Instances() {
   })
 
   const editingInstance = state.instances.find((i) => i.id === editing) ?? null
+
+  const check = async (id: string) => {
+    try {
+      const report = await api.launch.preflight(id)
+      if (report.errors.length === 0 && report.warnings.length === 0) {
+        toast('Проблем с модами не найдено', 'ok')
+        return
+      }
+      const first = report.errors[0] ?? report.warnings[0]
+      const count = report.errors.length || report.warnings.length
+      toast(
+        `${report.errors.length ? 'Ошибки' : 'Предупреждения'}: ${first.message}${count > 1 ? ` (и ещё ${count - 1})` : ''}`,
+        report.errors.length ? 'err' : 'info',
+      )
+    } catch (e) {
+      toast(errText(e), 'err')
+    }
+  }
 
   return (
     <div>
@@ -116,6 +134,14 @@ export default function Instances() {
                     onClick={(e) => {
                       e.stopPropagation()
                       api.app.openPath('instance', i.id)
+                    }}
+                  />
+                  <IconButton
+                    icon="shield"
+                    title="Проверить моды"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      void check(i.id)
                     }}
                   />
                   <IconButton

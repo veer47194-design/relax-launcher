@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Instance, Loader, ModpackInstallResult } from '../shared/types'
+import type { Instance, Loader, ModpackInstallResult, MrpackFile, MrpackIndex } from '../shared/types'
 import { config, ensureInstanceDirs } from './config'
 import { ensureDir, safeContentFileName, safeJoin } from './fsutil'
 import { downloadFile, mapLimit } from './http'
@@ -13,24 +13,6 @@ import { sanitizeModFileNames } from './mods'
 import { p } from './paths'
 import { Progress } from './progress'
 import { extractZip, listZip, readZipFile } from './zip'
-
-interface MrpackFile {
-  path: string
-  hashes?: { sha1?: string; sha512?: string }
-  env?: { client?: 'required' | 'optional' | 'unsupported'; server?: 'required' | 'optional' | 'unsupported' }
-  downloads?: string[]
-  fileSize?: number
-}
-
-interface MrpackIndex {
-  formatVersion: number
-  game: string
-  versionId: string
-  name: string
-  summary?: string
-  files: MrpackFile[]
-  dependencies: Record<string, string>
-}
 
 const LOADER_NAMES: Record<string, string> = {
   forge: 'Forge',

@@ -55,6 +55,7 @@ function kindOf(id: string): string {
   if (id.startsWith('neoforge:')) return 'NeoForge'
   if (id.startsWith('quilt:')) return 'Quilt'
   if (id.startsWith('ely:')) return 'Ely.by'
+  if (id.startsWith('microsoft:')) return 'Microsoft'
   return 'Загрузка'
 }
 
