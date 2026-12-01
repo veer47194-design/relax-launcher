@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { SkinInfo } from '../../shared/types'
+import type { MicrosoftDeviceCode, SkinInfo } from '../../shared/types'
 import { api, errText } from '../api'
 import { useApp } from '../context'
 import { Badge, Button, Card, ConfirmButton, ElyHead, EmptyState, Head, Icon, PageHeader, Spinner } from '../ui'
@@ -62,6 +62,10 @@ export default function Accounts() {
   const [needTotp, setNeedTotp] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [elyBusy, setElyBusy] = useState(false)
+
+  const [msBusy, setMsBusy] = useState(false)
+  const [msCode, setMsCode] = useState<MicrosoftDeviceCode | null>(null)
+  const msCancelled = useRef(false)
 
   const activeId = state.settings.activeAccountId
   const activeAccount = state.accounts.find((a) => a.id === activeId) ?? null
@@ -139,6 +143,37 @@ export default function Accounts() {
     }
   }
 
+  const msLogin = async () => {
+    if (msBusy) return
+    setMsBusy(true)
+    msCancelled.current = false
+    try {
+      const code = await api.accounts.microsoftStart()
+      setMsCode(code)
+      toast('Код скопирован — введите его на странице Microsoft', 'ok')
+      await api.accounts.microsoftPoll()
+      setMsCode(null)
+      await refresh()
+      toast('Вход через Microsoft выполнен', 'ok')
+    } catch (e) {
+      const message = errText(e)
+      if (msCancelled.current) toast('Вход через Microsoft отменён', 'info')
+      else toast(message, 'err')
+    } finally {
+      setMsCode(null)
+      setMsBusy(false)
+    }
+  }
+
+  const msCancel = async () => {
+    msCancelled.current = true
+    try {
+      await api.accounts.microsoftCancel()
+    } catch {
+      /* отмена не должна ломать интерфейс */
+    }
+  }
+
   const select = async (id: string) => {
     try {
       await api.accounts.select(id)
@@ -171,15 +206,15 @@ export default function Accounts() {
     <div>
       <PageHeader
         title="Аккаунты"
-        subtitle="Офлайн-профили и вход через Ely.by"
+        subtitle="Офлайн-профили, Microsoft и Ely.by"
       />
 
       <div className="info-banner" style={{ marginBottom: 18 }}>
         <Icon name="shield" size={18} />
         <div>
-          Офлайн-аккаунт работает в одиночной игре и на серверах с <b>online-mode=false</b>. Для
-          серверов Ely.by и синхронизации скинов войдите в аккаунт Ely.by — лаунчер сам подключит
-          authlib-injector при запуске.
+          Офлайн-аккаунт работает в одиночной игре и на серверах с <b>online-mode=false</b>. Вход
+          через Microsoft — для оригинального Minecraft, через Ely.by — для серверов Ely.by и
+          синхронизации скинов (лаунчер сам подключит authlib-injector).
         </div>
       </div>
 
@@ -198,6 +233,7 @@ export default function Accounts() {
                   <div className="account-name-row">
                     <strong title={account.name}>{account.name}</strong>
                     {account.type === 'ely' && <Badge tone="accent">Ely.by</Badge>}
+                    {account.type === 'microsoft' && <Badge tone="accent">Microsoft</Badge>}
                     {active && <Badge tone="green">Активный</Badge>}
                   </div>
                   <button className="account-uuid" title="Скопировать UUID" onClick={() => copyUuid(account.uuid)}>
@@ -226,7 +262,7 @@ export default function Accounts() {
             <EmptyState
               icon="user"
               title="Аккаунтов пока нет"
-              text="Создайте офлайн-аккаунт или войдите через Ely.by — пароль от Ely.by нигде не сохраняется."
+              text="Создайте офлайн-аккаунт, войдите через Microsoft или Ely.by — пароль от Ely.by нигде не сохраняется."
             />
           </div>
         )}
@@ -304,6 +340,66 @@ export default function Accounts() {
       )}
 
       <div className="account-auth-grid">
+        <Card className="ely-card">
+          <div className="settings-card-head">
+            <div className="settings-icon ely-icon">
+              <Icon name="user" size={18} />
+            </div>
+            <div className="grow">
+              <h3 style={{ fontSize: 14.5 }}>Вход через Microsoft</h3>
+              <p className="tiny">Для оригинального Minecraft Java — код подтверждения в браузере</p>
+            </div>
+            <Badge tone="accent">Microsoft</Badge>
+          </div>
+
+          {msCode && (
+            <div style={{ margin: '12px 0', padding: 12, borderRadius: 10, background: 'rgba(127,127,127,0.08)' }}>
+              <div className="tiny">Откройте страницу Microsoft и введите код (он уже в буфере обмена):</div>
+              <div
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: 22,
+                  letterSpacing: 3,
+                  fontWeight: 700,
+                  margin: '8px 0',
+                }}
+              >
+                {msCode.userCode}
+              </div>
+              <div className="row">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon="external"
+                  onClick={() => api.app.openExternal(msCode.verificationUri)}
+                >
+                  Открыть страницу
+                </Button>
+                <Button size="sm" variant="ghost" onClick={msCancel}>
+                  Отмена
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="ely-actions">
+            <Button
+              variant="primary"
+              icon="user"
+              loading={msBusy}
+              disabled={msBusy}
+              onClick={msLogin}
+            >
+              Войти через Microsoft
+            </Button>
+          </div>
+
+          <div className="tiny ely-note">
+            Лаунчер откроет страницу подтверждения и скопирует код. Пароль Microsoft не запрашивается и
+            не сохраняется; токен обновляется автоматически.
+          </div>
+        </Card>
+
         <Card className="ely-card">
           <div className="settings-card-head">
             <div className="settings-icon ely-icon">

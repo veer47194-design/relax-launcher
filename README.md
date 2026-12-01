@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.3.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-Setup-0.2.3.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.3.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-Portable-0.2.3.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.3.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-linux-0.2.3.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.3.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.3.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.3/Relax-Launcher-linux-0.2.3.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.4.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-Setup-0.2.4.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.4.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-Portable-0.2.4.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.4.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-linux-0.2.4.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.4.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.4.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-linux-0.2.4.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -59,11 +59,12 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 - **Косметика** — отдельный раздел в сайдбаре сразу под шейдерами: 18 предметов с **объёмными текстурами** (блики, фаски, тени и бегущая волна) и плавной анимацией — крылья, булавы, мечи, копья, шляпы и плащи. Всё ставится отдельным ресурс-паком только для выбранной сборки и **видно только вам** — другие игроки видят обычные предметы. Снятие не трогает ваши ресурс-паки. Текстуры собраны как квадратные кадры, поэтому анимация в `.mcmeta` работает корректно на всех версиях Minecraft.
 - **FPS Boost** — Sodium, Lithium, FerriteCore, Krypton и ещё десяток оптимизаций, которые можно поставить одним нажатием.
 - **Иконки модов** — читаются прямо из JAR (`fabric.mod.json`, `mods.toml`, `pack.png`), а не скачиваются из сети. Удалённые иконки Modrinth кешируются на диске и восстанавливаются после временного сбоя CDN — больше не пропадают при переходах между разделами.
-- **Экспорт сборки в `.zip`** — моды, конфиги, ресурс-паки, шейдеры и `options.txt`; по желанию сохраняются миры. В архиве лежит `relax-pack.json` с метаданными.
+- **Экспорт сборки** — в свой `.zip` (с `relax-pack.json`) или в стандартный `.mrpack`, который открывается другими лаунчерами. Моды, конфиги, ресурс-паки, шейдеры и `options.txt`; по желанию сохраняются миры.
 
 ### Аккаунты и скины
 
 - **Офлайн-профили** с корректным UUID (`MD5("OfflinePlayer:<ник>")`).
+- **Microsoft** — вход через device-code: лаунчер открывает страницу подтверждения и копирует код, пароль Microsoft не запрашивается. Полная цепочка Xbox Live → XSTS → Minecraft, проверка лицензии и автообновление токена перед запуском.
 - **Ely.by** — вход с логином/почтой и паролем, 2FA, обновление токена при каждом запуске, `authlib-injector` и реальный accessToken в игре. Пароль не сохраняется — только токен.
 - **Скин Ely.by** — превью текущей текстуры с учётом модели Classic/Slim и быстрый переход на сайт для смены. Голова из реального скина теперь показывается и в сайдбаре, и в карточке аккаунта.
 
@@ -81,6 +82,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 ### Стабильность
 
+- **Проверка сборки перед запуском** — дубликаты модов, отсутствующие обязательные зависимости, несовместимость с загрузчиком и версией Minecraft. Ошибки останавливают запуск, предупреждения уходят в консоль; кнопка-щит на странице «Сборки» запускает проверку вручную.
 - Конфиг и настройки валидируются при чтении и сохранении: память, GC, разрешение и загрузчик не могут сломать запуск вызовом `-Xmx0M`.
 - Пути из манифестов (Java-рантаймы, ресурсы Mojang) проверяются через `safeJoin` — запись за пределы папки данных невозможна.
 - `fetchJson` не повторяет 400/404 и битый JSON, а повтор загрузки теперь учитывает `sha1`/`size`, чтобы разный контент не подменял проверку.
@@ -185,7 +187,8 @@ build/         иконки для установщика
 
 ## Заметки
 
-- Поддерживаются сборки Vanilla, Fabric, Forge и NeoForge; Quilt пока нет. Для NeoForge версия подбирается из Maven-метаданных проекта.
+- Поддерживаются сборки Vanilla, Fabric, Forge, NeoForge и Quilt. Для NeoForge версия подбирается из Maven-метаданных проекта.
+- Microsoft-вход использует публичный client_id (как в Prism Launcher) через device-code поток; свой идентификатор можно задать переменной `RELAX_MSA_CLIENT_ID`. Для публичного распространения рекомендуется зарегистрировать собственный Entra-клиент.
 - Экспорт использует собственный ZIP-writer с методом `store`: JAR и PNG уже сжаты, перепаковка не нужна. Ограничение — 4 ГБ и 65535 файлов (без ZIP64).
 - Официальный API Ely.by умеет только **читать** скины — смена выполняется на сайте, а лаунчер подхватывает текстуру через authlib-injector.
 - Офлайн-аккаунты запускаются с `--accessToken 0` и `--userType legacy`; для Ely.by — реальный токен, `--userType mojang` и authlib-injector.

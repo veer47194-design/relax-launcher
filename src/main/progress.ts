@@ -22,8 +22,10 @@ const labels: Record<string, string> = {
   overrides: 'Файлы сборки',
   download: 'Загрузка',
   prepare: 'Подготовка',
+  checks: 'Проверка сборки',
   export: 'Экспорт',
   launch: 'Запуск',
+  microsoft: 'Сессия Microsoft',
 }
 
 export class Progress {

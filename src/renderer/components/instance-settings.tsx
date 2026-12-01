@@ -22,6 +22,7 @@ export function InstanceSettingsModal({
   const [height, setHeight] = useState(720)
   const [fullscreen, setFullscreen] = useState(false)
   const [includeSaves, setIncludeSaves] = useState(false)
+  const [exportFormat, setExportFormat] = useState<'zip' | 'mrpack'>('zip')
   const [javaPath, setJavaPath] = useState('')
   const [size, setSize] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
@@ -101,7 +102,7 @@ export function InstanceSettingsModal({
   const exportZip = async () => {
     setExporting(true)
     try {
-      const result = await api.instances.export(instance.id, { includeSaves })
+      const result = await api.instances.export(instance.id, { includeSaves, format: exportFormat })
       if (result.cancelled) return
       toast(
         `Экспортировано ${result.files ?? 0} файлов · ${fmtBytes(result.bytes ?? 0)}`,
@@ -228,7 +229,7 @@ export function InstanceSettingsModal({
         <div className="export-info">
           <strong>Экспорт сборки</strong>
           <span>
-            Моды, конфиги, ресурс-паки, шейдеры и <code>options.txt</code> в одном ZIP-архиве.
+            Моды, конфиги, ресурс-паки, шейдеры и <code>options.txt</code> в одном архиве.
             {includeSaves ? ' Сохранения будут включены.' : ' Миры можно добавить отдельно.'}
           </span>
         </div>
@@ -237,8 +238,15 @@ export function InstanceSettingsModal({
             <Toggle checked={includeSaves} onChange={setIncludeSaves} />
             <span>С сохранениями</span>
           </label>
+          <Select
+            value={exportFormat}
+            onChange={(e) => setExportFormat(e.target.value as 'zip' | 'mrpack')}
+          >
+            <option value="zip">Свой .zip</option>
+            <option value="mrpack">Modrinth .mrpack</option>
+          </Select>
           <Button variant="soft" icon="download" loading={exporting} onClick={exportZip}>
-            Экспорт .zip
+            Экспорт .{exportFormat}
           </Button>
         </div>
       </div>

@@ -121,7 +121,10 @@ class ConfigStore {
       return {
         settings,
         accounts: Array.isArray(raw.accounts)
-          ? raw.accounts.map((a) => ({ ...a, type: a.type === 'ely' ? 'ely' : 'offline' }))
+          ? raw.accounts.map((a) => ({
+              ...a,
+              type: a.type === 'ely' || a.type === 'microsoft' ? a.type : 'offline',
+            }))
           : [],
         instances: Array.isArray(raw.instances)
           ? raw.instances.map((i) => ({
@@ -311,6 +314,54 @@ class ConfigStore {
       elyId: input.elyId,
       email: input.email,
       skinModel: input.skinModel,
+      lastLogin: Date.now(),
+    }
+    this.data.accounts.push(account)
+    this.data.settings.activeAccountId = account.id
+    this.schedule()
+    return this.state()
+  }
+
+  addMicrosoftAccount(input: {
+    name: string
+    uuid: string
+    accessToken: string
+    refreshToken: string
+    tokenExpiresAt?: number
+    xuid?: string
+    email?: string
+  }): AppState {
+    const name = String(input.name ?? '').trim()
+    const uuid = String(input.uuid ?? '').trim()
+    if (!name || !uuid || !input.accessToken || !input.refreshToken) {
+      throw new Error('Microsoft вернул неполные данные аккаунта')
+    }
+    const existing = this.data.accounts.find((a) => a.type === 'microsoft' && a.uuid === uuid)
+    if (existing) {
+      Object.assign(existing, {
+        name,
+        accessToken: input.accessToken,
+        refreshToken: input.refreshToken,
+        tokenExpiresAt: input.tokenExpiresAt,
+        xuid: input.xuid,
+        email: input.email,
+        lastLogin: Date.now(),
+      })
+      this.data.settings.activeAccountId = existing.id
+      this.schedule()
+      return this.state()
+    }
+    const account: Account = {
+      id: randomBytes(6).toString('hex'),
+      name,
+      uuid,
+      type: 'microsoft',
+      createdAt: Date.now(),
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken,
+      tokenExpiresAt: input.tokenExpiresAt,
+      xuid: input.xuid,
+      email: input.email,
       lastLogin: Date.now(),
     }
     this.data.accounts.push(account)

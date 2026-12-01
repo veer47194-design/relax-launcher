@@ -58,7 +58,7 @@ export interface Account {
   id: string
   name: string
   uuid: string
-  type: 'offline' | 'ely'
+  type: 'offline' | 'ely' | 'microsoft'
   createdAt: number
   accessToken?: string
   clientToken?: string
@@ -66,6 +66,19 @@ export interface Account {
   email?: string
   skinModel?: string
   lastLogin?: number
+  /** Microsoft: refresh-токен, срок действия access-токена и XUID для входа в сервера. */
+  refreshToken?: string
+  tokenExpiresAt?: number
+  xuid?: string
+}
+
+/** Данные device-code потока Microsoft, которые нужно показать пользователю. */
+export interface MicrosoftDeviceCode {
+  userCode: string
+  verificationUri: string
+  expiresAt: number
+  interval: number
+  message?: string
 }
 
 export interface Instance {
@@ -297,8 +310,39 @@ export interface ModpackInstallResult {
   files: number
 }
 
+/** Файл из modrinth.index.json — общий для импорта и экспорта .mrpack. */
+export interface MrpackFile {
+  path: string
+  hashes?: { sha1?: string; sha512?: string }
+  env?: { client?: 'required' | 'optional' | 'unsupported'; server?: 'required' | 'optional' | 'unsupported' }
+  downloads?: string[]
+  fileSize?: number
+}
+
+export interface MrpackIndex {
+  formatVersion: number
+  game: string
+  versionId: string
+  name: string
+  summary?: string
+  files: MrpackFile[]
+  dependencies: Record<string, string>
+}
+
+export interface PreflightIssue {
+  file: string
+  message: string
+}
+
+export interface PreflightReport {
+  errors: PreflightIssue[]
+  warnings: PreflightIssue[]
+}
+
 export interface InstanceExportOptions {
   includeSaves?: boolean
+  /** Формат архива: собственный .zip или стандартный .mrpack. */
+  format?: 'zip' | 'mrpack'
 }
 
 export interface InstanceExportResult {
@@ -487,6 +531,9 @@ export interface RelaxApi {
   accounts: {
     add(name: string): Promise<AppState>
     elyLogin(login: string, password: string, totp?: string): Promise<AppState>
+    microsoftStart(): Promise<MicrosoftDeviceCode>
+    microsoftPoll(): Promise<AppState>
+    microsoftCancel(): Promise<void>
     remove(id: string): Promise<AppState>
     select(id: string): Promise<AppState>
     skin(name: string): Promise<SkinInfo>
@@ -518,6 +565,7 @@ export interface RelaxApi {
     start(instanceId: string): Promise<LaunchResult>
     stop(instanceId: string): Promise<void>
     running(): Promise<string[]>
+    preflight(instanceId: string): Promise<PreflightReport>
   }
   modrinth: {
     search(params: SearchParams): Promise<MrSearchResult>

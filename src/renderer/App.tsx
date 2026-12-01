@@ -643,7 +643,15 @@ function Sidebar() {
           )}
           <div className="account-chip-info">
             <strong>{account?.name ?? 'Нет аккаунта'}</strong>
-            <span>{account ? (account.type === 'ely' ? 'Ely.by' : 'Офлайн-аккаунт') : 'Нажмите, чтобы добавить'}</span>
+            <span>
+              {account
+                ? account.type === 'ely'
+                  ? 'Ely.by'
+                  : account.type === 'microsoft'
+                    ? 'Microsoft'
+                    : 'Офлайн-аккаунт'
+                : 'Нажмите, чтобы добавить'}
+            </span>
           </div>
           {!account && (
             <span className="plus-badge">
