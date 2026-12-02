@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { api, cx } from './api'
@@ -360,7 +361,7 @@ export function SearchInput({
         spellCheck={false}
       />
       {value && (
-        <button className="search-clear" onClick={() => onChange('')} aria-label="Очистить">
+        <button className="search-clear" onClick={() => onChange('')} aria-label={t("Очистить")}>
           <Icon name="x" size={14} />
         </button>
       )}
@@ -435,7 +436,7 @@ export function Modal({
             <h2>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
           </div>
-          <IconButton icon="close" title="Закрыть" onClick={onClose} />
+          <IconButton icon="close" title={t("Закрыть")} onClick={onClose} />
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
@@ -448,7 +449,7 @@ export function Modal({
 export function ConfirmButton({
   onConfirm,
   children,
-  confirmText = 'Точно удалить?',
+  confirmText = t('Точно удалить?'),
   icon = 'trash',
   size = 'md',
 }: {

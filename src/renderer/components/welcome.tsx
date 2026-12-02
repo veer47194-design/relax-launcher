@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { cx } from '../api'
 import { LogoMark } from '../ui'
@@ -28,7 +29,7 @@ export function WelcomeScreen({ onDone, reduced }: { onDone: () => void; reduced
     <div
       className={cx('welcome', leaving && 'welcome-leave', reduced && 'welcome-static')}
       role="status"
-      aria-label="Добро пожаловать в Relax Launcher"
+      aria-label={t("Добро пожаловать в Relax Launcher")}
     >
       <div className="welcome-glow" />
       <div className="welcome-rings" />
@@ -37,12 +38,12 @@ export function WelcomeScreen({ onDone, reduced }: { onDone: () => void; reduced
           <LogoMark size={62} />
         </div>
         <div className="welcome-kicker">RELAX LAUNCHER</div>
-        <h1>Добро пожаловать</h1>
-        <p>в Relax Launcher</p>
+        <h1>{t("Добро пожаловать")}</h1>
+        <p>{t("в Relax Launcher")}</p>
         <div className="welcome-bar">
           <span />
         </div>
-        <small>Нажмите где угодно, чтобы пропустить</small>
+        <small>{t("Нажмите где угодно, чтобы пропустить")}</small>
       </div>
     </div>
   )

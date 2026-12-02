@@ -1,4 +1,4 @@
-import type { Settings, ThemeId } from '../shared/types'
+﻿import type { Settings, ThemeId } from '../shared/types'
 
 export interface ThemeDef {
   id: ThemeId
@@ -144,3 +144,4 @@ export function applyAppearance(settings: Settings) {
   root.style.setProperty('--theme-accent', theme.accent)
   root.style.setProperty('--theme-accent-2', theme.accent2)
 }
+

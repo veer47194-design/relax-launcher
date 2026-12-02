@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { MicrosoftDeviceCode, SkinInfo } from '../../shared/types'
 import { api, errText } from '../api'
@@ -46,7 +47,7 @@ function SkinPreview({ url, slim, width = 168 }: { url: string | null; slim: boo
       width={168}
       height={224}
       style={{ width, height: (width / 168) * 224 }}
-      aria-label="Предпросмотр скина"
+      aria-label={t("Предпросмотр скина")}
     />
   )
 }
@@ -113,7 +114,7 @@ export default function Accounts() {
     try {
       await api.accounts.add(name)
       await refresh()
-      toast(`Аккаунт «${name.trim()}» добавлен`, 'ok')
+      toast(tf`Аккаунт «${name.trim()}» добавлен`, 'ok')
       setName('')
     } catch (e) {
       toast(errText(e), 'err')
@@ -128,7 +129,7 @@ export default function Accounts() {
     try {
       await api.accounts.elyLogin(login.trim(), password, needTotp ? totp : undefined)
       await refresh()
-      toast('Вход через Ely.by выполнен', 'ok')
+      toast(t('Вход через Ely.by выполнен'), 'ok')
       setLogin('')
       setPassword('')
       setTotp('')
@@ -150,14 +151,14 @@ export default function Accounts() {
     try {
       const code = await api.accounts.microsoftStart()
       setMsCode(code)
-      toast('Код скопирован — введите его на странице Microsoft', 'ok')
+      toast(t('Код скопирован — введите его на странице Microsoft'), 'ok')
       await api.accounts.microsoftPoll()
       setMsCode(null)
       await refresh()
-      toast('Вход через Microsoft выполнен', 'ok')
+      toast(t('Вход через Microsoft выполнен'), 'ok')
     } catch (e) {
       const message = errText(e)
-      if (msCancelled.current) toast('Вход через Microsoft отменён', 'info')
+      if (msCancelled.current) toast(t('Вход через Microsoft отменён'), 'info')
       else toast(message, 'err')
     } finally {
       setMsCode(null)
@@ -187,7 +188,7 @@ export default function Accounts() {
     try {
       await api.accounts.remove(id)
       await refresh()
-      toast('Аккаунт удалён', 'ok')
+      toast(t('Аккаунт удалён'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     }
@@ -196,7 +197,7 @@ export default function Accounts() {
   const copyUuid = async (uuid: string) => {
     try {
       await api.app.clipboard(uuid)
-      toast('UUID скопирован', 'ok')
+      toast(t('UUID скопирован'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     }
@@ -205,16 +206,14 @@ export default function Accounts() {
   return (
     <div>
       <PageHeader
-        title="Аккаунты"
-        subtitle="Офлайн-профили, Microsoft и Ely.by"
+        title={t("Аккаунты")}
+        subtitle={t("Офлайн-профили, Microsoft и Ely.by")}
       />
 
       <div className="info-banner" style={{ marginBottom: 18 }}>
         <Icon name="shield" size={18} />
         <div>
-          Офлайн-аккаунт работает в одиночной игре и на серверах с <b>online-mode=false</b>. Вход
-          через Microsoft — для оригинального Minecraft, через Ely.by — для серверов Ely.by и
-          синхронизации скинов (лаунчер сам подключит authlib-injector).
+          {t("Офлайн-аккаунт работает в одиночной игре и на серверах с")} <b>online-mode=false</b>{t(". Вход\n          через Microsoft — для оригинального Minecraft, через Ely.by — для серверов Ely.by и\n          синхронизации скинов (лаунчер сам подключит authlib-injector).")}
         </div>
       </div>
 
@@ -234,9 +233,9 @@ export default function Accounts() {
                     <strong title={account.name}>{account.name}</strong>
                     {account.type === 'ely' && <Badge tone="accent">Ely.by</Badge>}
                     {account.type === 'microsoft' && <Badge tone="accent">Microsoft</Badge>}
-                    {active && <Badge tone="green">Активный</Badge>}
+                    {active && <Badge tone="green">{t("Активный")}</Badge>}
                   </div>
-                  <button className="account-uuid" title="Скопировать UUID" onClick={() => copyUuid(account.uuid)}>
+                  <button className="account-uuid" title={t("Скопировать UUID")} onClick={() => copyUuid(account.uuid)}>
                     <span>{account.uuid}</span>
                     <Icon name="copy" size={12} />
                   </button>
@@ -244,14 +243,14 @@ export default function Accounts() {
               </div>
               <div className="account-controls">
                 {active ? (
-                  <span className="tiny">Используется для запуска игр</span>
+                  <span className="tiny">{t("Используется для запуска игр")}</span>
                 ) : (
                   <Button size="sm" variant="soft" onClick={() => select(account.id)}>
-                    Выбрать
+                    {t("Выбрать")}
                   </Button>
                 )}
-                <ConfirmButton size="sm" onConfirm={() => remove(account.id)} confirmText="Удалить?">
-                  Удалить
+                <ConfirmButton size="sm" onConfirm={() => remove(account.id)} confirmText={t("Удалить?")}>
+                  {t("Удалить")}
                 </ConfirmButton>
               </div>
             </Card>
@@ -261,8 +260,8 @@ export default function Accounts() {
           <div style={{ gridColumn: '1 / -1' }}>
             <EmptyState
               icon="user"
-              title="Аккаунтов пока нет"
-              text="Создайте офлайн-аккаунт, войдите через Microsoft или Ely.by — пароль от Ely.by нигде не сохраняется."
+              title={t("Аккаунтов пока нет")}
+              text={t("Создайте офлайн-аккаунт, войдите через Microsoft или Ely.by — пароль от Ely.by нигде не сохраняется.")}
             />
           </div>
         )}
@@ -286,8 +285,8 @@ export default function Accounts() {
                 <Icon name="user" size={18} />
               </div>
               <div className="grow">
-                <h3 style={{ fontSize: 14.5 }}>Скин Ely.by</h3>
-                <p className="tiny">Текущая текстура аккаунта {elyAccount.name}</p>
+                <h3 style={{ fontSize: 14.5 }}>{t("Скин Ely.by")}</h3>
+                <p className="tiny">{t("Текущая текстура аккаунта")} {elyAccount.name}</p>
               </div>
               {skin?.model && <Badge tone="accent">{skin.model === 'slim' ? 'Slim' : 'Classic'}</Badge>}
             </div>
@@ -295,7 +294,7 @@ export default function Accounts() {
             <div className="skin-status">
               {skinBusy ? (
                 <>
-                  <Spinner size={14} /> Загрузка текстуры…
+                  <Spinner size={14} /> {t("Загрузка текстуры…")}
                 </>
               ) : skinError ? (
                 <>
@@ -303,11 +302,11 @@ export default function Accounts() {
                 </>
               ) : skin?.url ? (
                 <>
-                  <Icon name="check" size={15} /> Скин синхронизируется через authlib-injector
+                  <Icon name="check" size={15} /> {t("Скин синхронизируется через authlib-injector")}
                 </>
               ) : (
                 <>
-                  <Icon name="info" size={15} /> У аккаунта пока нет скина
+                  <Icon name="info" size={15} /> {t("У аккаунта пока нет скина")}
                 </>
               )}
             </div>
@@ -318,7 +317,7 @@ export default function Accounts() {
                 icon="external"
                 onClick={() => api.app.openExternal('https://ely.by/skins')}
               >
-                Сменить на Ely.by
+                {t("Сменить на Ely.by")}
               </Button>
               <Button
                 variant="ghost"
@@ -326,14 +325,12 @@ export default function Accounts() {
                 loading={skinBusy}
                 onClick={() => setSkinNonce((n) => n + 1)}
               >
-                Обновить
+                {t("Обновить")}
               </Button>
             </div>
 
             <p className="tiny skin-note">
-              Ely.by меняет скин только на сайте — официальный API отдаёт текстуры лишь для
-              чтения. После сохранения нажмите «Обновить»: игра подхватит скин при следующем
-              запуске.
+              {t("Ely.by меняет скин только на сайте — официальный API отдаёт текстуры лишь для\n              чтения. После сохранения нажмите «Обновить»: игра подхватит скин при следующем\n              запуске.")}
             </p>
           </div>
         </Card>
@@ -346,15 +343,15 @@ export default function Accounts() {
               <Icon name="user" size={18} />
             </div>
             <div className="grow">
-              <h3 style={{ fontSize: 14.5 }}>Вход через Microsoft</h3>
-              <p className="tiny">Для оригинального Minecraft Java — код подтверждения в браузере</p>
+              <h3 style={{ fontSize: 14.5 }}>{t("Вход через Microsoft")}</h3>
+              <p className="tiny">{t("Для оригинального Minecraft Java — код подтверждения в браузере")}</p>
             </div>
             <Badge tone="accent">Microsoft</Badge>
           </div>
 
           {msCode && (
             <div style={{ margin: '12px 0', padding: 12, borderRadius: 10, background: 'rgba(127,127,127,0.08)' }}>
-              <div className="tiny">Откройте страницу Microsoft и введите код (он уже в буфере обмена):</div>
+              <div className="tiny">{t("Откройте страницу Microsoft и введите код (он уже в буфере обмена):")}</div>
               <div
                 style={{
                   fontFamily: 'monospace',
@@ -373,10 +370,10 @@ export default function Accounts() {
                   icon="external"
                   onClick={() => api.app.openExternal(msCode.verificationUri)}
                 >
-                  Открыть страницу
+                  {t("Открыть страницу")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={msCancel}>
-                  Отмена
+                  {t("Отмена")}
                 </Button>
               </div>
             </div>
@@ -390,13 +387,12 @@ export default function Accounts() {
               disabled={msBusy}
               onClick={msLogin}
             >
-              Войти через Microsoft
+              {t("Войти через Microsoft")}
             </Button>
           </div>
 
           <div className="tiny ely-note">
-            Лаунчер откроет страницу подтверждения и скопирует код. Пароль Microsoft не запрашивается и
-            не сохраняется; токен обновляется автоматически.
+            {t("Лаунчер откроет страницу подтверждения и скопирует код. Пароль Microsoft не запрашивается и\n            не сохраняется; токен обновляется автоматически.")}
           </div>
         </Card>
 
@@ -406,19 +402,19 @@ export default function Accounts() {
               <Icon name="shield" size={18} />
             </div>
             <div className="grow">
-              <h3 style={{ fontSize: 14.5 }}>Вход через Ely.by</h3>
-              <p className="tiny">Логин или почта, пароль и код 2FA при необходимости</p>
+              <h3 style={{ fontSize: 14.5 }}>{t("Вход через Ely.by")}</h3>
+              <p className="tiny">{t("Логин или почта, пароль и код 2FA при необходимости")}</p>
             </div>
             <Badge tone="accent">Ely.by</Badge>
           </div>
 
           <div className="ely-form">
             <label className="ely-field">
-              <span>Логин или почта</span>
+              <span>{t("Логин или почта")}</span>
               <input
                 className="input"
                 value={login}
-                placeholder="nickname или mail@example.com"
+                placeholder={t("nickname или mail@example.com")}
                 autoComplete="username"
                 spellCheck={false}
                 onChange={(e) => setLogin(e.target.value)}
@@ -427,13 +423,13 @@ export default function Accounts() {
             </label>
 
             <label className="ely-field">
-              <span>Пароль</span>
+              <span>{t("Пароль")}</span>
               <div className="ely-pass">
                 <input
                   className="input"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  placeholder="Пароль Ely.by"
+                  placeholder={t("Пароль Ely.by")}
                   autoComplete="current-password"
                   onChange={(e) => setPassword(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && void elyLogin()}
@@ -443,18 +439,18 @@ export default function Accounts() {
                   className="ely-pass-toggle"
                   onClick={() => setShowPassword((v) => !v)}
                 >
-                  {showPassword ? 'Скрыть' : 'Показать'}
+                  {showPassword ? t('Скрыть') : t('Показать')}
                 </button>
               </div>
             </label>
 
             {needTotp && (
               <label className="ely-field">
-                <span>Код двухфакторной защиты</span>
+                <span>{t("Код двухфакторной защиты")}</span>
                 <input
                   className="input"
                   value={totp}
-                  placeholder="6 цифр из приложения"
+                  placeholder={t("6 цифр из приложения")}
                   inputMode="numeric"
                   maxLength={8}
                   onChange={(e) => setTotp(e.target.value.replace(/\s/g, ''))}
@@ -471,21 +467,20 @@ export default function Accounts() {
                 disabled={!login.trim() || !password}
                 onClick={elyLogin}
               >
-                Войти
+                {t("Войти")}
               </Button>
               <Button
                 variant="ghost"
                 icon="external"
                 onClick={() => api.app.openExternal('https://account.ely.by/register')}
               >
-                Создать аккаунт
+                {t("Создать аккаунт")}
               </Button>
             </div>
           </div>
 
           <div className="tiny ely-note">
-            Пароль используется только для получения сессии и не сохраняется. При запуске лаунчер
-            продлевает токен Ely.by автоматически.
+            {t("Пароль используется только для получения сессии и не сохраняется. При запуске лаунчер\n            продлевает токен Ely.by автоматически.")}
           </div>
         </Card>
 
@@ -495,25 +490,25 @@ export default function Accounts() {
               <Icon name="plus" size={18} />
             </div>
             <div>
-              <h3 style={{ fontSize: 14.5 }}>Новый офлайн-аккаунт</h3>
-              <p className="tiny">3–16 символов: латиница, цифры и «_»</p>
+              <h3 style={{ fontSize: 14.5 }}>{t("Новый офлайн-аккаунт")}</h3>
+              <p className="tiny">{t("3–16 символов: латиница, цифры и «_»")}</p>
             </div>
           </div>
           <div className="add-account-row">
             <input
               className="input"
               value={name}
-              placeholder="Ваш никнейм"
+              placeholder={t("Ваш никнейм")}
               maxLength={16}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && add()}
             />
             <Button variant="primary" icon="plus" loading={adding} disabled={!name.trim()} onClick={add}>
-              Добавить
+              {t("Добавить")}
             </Button>
           </div>
           <div className="tiny">
-            Подходит для одиночной игры и серверов без проверки Mojang. UUID вычисляется локально.
+            {t("Подходит для одиночной игры и серверов без проверки Mojang. UUID вычисляется локально.")}
           </div>
         </Card>
       </div>

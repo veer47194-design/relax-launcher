@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { Instance, Loader, VersionManifest } from '../../shared/types'
 import { api, errText, fmtDate, loadManifest } from '../api'
@@ -87,7 +88,7 @@ export function CreateInstanceModal({
         if (cancelled) return
         const options: LoaderOption[] = list.map((l) => ({
           ...l,
-          label: l.stable ? '(рекомендованная)' : '(последняя)',
+          label: l.stable ? t('(рекомендованная)') : t('(последняя)'),
         }))
         setLoaders(options)
         setLoaderVersion(options[0]?.version ?? '')
@@ -126,7 +127,7 @@ export function CreateInstanceModal({
         icon,
       })
       await refresh()
-      toast(`Сборка «${instance.name}» создана`, 'ok')
+      toast(tf`Сборка «${instance.name}» создана`, 'ok')
       onCreated?.(instance)
       onClose()
     } catch (e) {
@@ -140,52 +141,52 @@ export function CreateInstanceModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Новая сборка"
-      subtitle="Выберите версию игры и загрузчик — файлы скачаются при первом запуске"
+      title={t("Новая сборка")}
+      subtitle={t("Выберите версию игры и загрузчик — файлы скачаются при первом запуске")}
       width={700}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Отмена
+            {t("Отмена")}
           </Button>
           <Button variant="primary" icon="plus" loading={creating} disabled={!mcVersion} onClick={create}>
-            Создать сборку
+            {t("Создать сборку")}
           </Button>
         </>
       }
     >
-      <Field label="Название" hint="Можно изменить позже">
+      <Field label={t("Название")} hint={t("Можно изменить позже")}>
         <input
           className="input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={mcVersion ? `${mcVersion}${LOADER_SUFFIX[loader]}` : 'Моя сборка'}
+          placeholder={mcVersion ? `${mcVersion}${LOADER_SUFFIX[loader]}` : t('Моя сборка')}
           maxLength={60}
         />
       </Field>
 
       <div className="field">
         <div className="field-label">
-          <span>Версия Minecraft</span>
-          <small>Все версии загружаются напрямую с серверов Mojang</small>
+          <span>{t("Версия Minecraft")}</span>
+          <small>{t("Все версии загружаются напрямую с серверов Mojang")}</small>
         </div>
         <div className="version-picker">
           <div className="version-picker-head">
-            <SearchInput value={query} onChange={setQuery} placeholder="Поиск версии…" />
+            <SearchInput value={query} onChange={setQuery} placeholder={t("Поиск версии…")} />
             <div className="segmented">
               <button className={cx(tab === 'release' && 'active')} onClick={() => setTab('release')}>
-                Релизы
+                {t("Релизы")}
               </button>
               <button className={cx(tab === 'snapshot' && 'active')} onClick={() => setTab('snapshot')}>
-                Снапшоты
+                {t("Снапшоты")}
               </button>
             </div>
           </div>
           <div className="version-picker-list">
             {!manifest ? (
-              <SpinnerBlock text="Загрузка списка версий" />
+              <SpinnerBlock text={t("Загрузка списка версий")} />
             ) : versions.length === 0 ? (
-              <div className="spinner-block">Ничего не найдено</div>
+              <div className="spinner-block">{t("Ничего не найдено")}</div>
             ) : (
               versions.map((v) => (
                 <button
@@ -194,7 +195,7 @@ export function CreateInstanceModal({
                   onClick={() => setMcVersion(v.id)}
                 >
                   <span className="mono">{v.id}</span>
-                  {v.id === manifest.latest.release && <span className="badge badge-green">последняя</span>}
+                  {v.id === manifest.latest.release && <span className="badge badge-green">{t("последняя")}</span>}
                   <span className="version-option-meta">{fmtDate(v.releaseTime)}</span>
                 </button>
               ))
@@ -205,8 +206,8 @@ export function CreateInstanceModal({
 
       <div className="field">
         <div className="field-label">
-          <span>Загрузчик</span>
-          <small>Fabric/Quilt — оптимизация и моды, Forge/NeoForge — крупные модпаки</small>
+          <span>{t("Загрузчик")}</span>
+          <small>{t("Fabric/Quilt — оптимизация и моды, Forge/NeoForge — крупные модпаки")}</small>
         </div>
         <div className="segmented">
           <button className={cx(loader === 'vanilla' && 'active')} onClick={() => setLoader('vanilla')}>
@@ -229,24 +230,24 @@ export function CreateInstanceModal({
 
       {loader !== 'vanilla' && (
         <Field
-          label={`Версия ${loader === 'forge' ? 'Forge' : loader === 'neoforge' ? 'NeoForge' : loader === 'quilt' ? 'Quilt' : 'Fabric'}`}
-          hint="По умолчанию выбирается рекомендованная сборка"
+          label={tf`Версия ${loader === 'forge' ? 'Forge' : loader === 'neoforge' ? 'NeoForge' : loader === 'quilt' ? 'Quilt' : 'Fabric'}`}
+          hint={t("По умолчанию выбирается рекомендованная сборка")}
         >
           {loaders.length === 0 ? (
             <div className="tiny">
               {loader === 'forge'
-                ? 'Forge не предоставляет сборку для этой версии Minecraft — выберите другую версию.'
+                ? t('Forge не предоставляет сборку для этой версии Minecraft — выберите другую версию.')
                 : loader === 'neoforge'
-                  ? 'NeoForge ещё не поддерживает эту версию Minecraft — выберите другую.'
+                  ? t('NeoForge ещё не поддерживает эту версию Minecraft — выберите другую.')
                   : loader === 'quilt'
-                    ? 'Quilt ещё не поддерживает эту версию Minecraft — выберите другую.'
-                    : 'Fabric ещё не поддерживает эту версию — выберите другую.'}
+                    ? t('Quilt ещё не поддерживает эту версию Minecraft — выберите другую.')
+                    : t('Fabric ещё не поддерживает эту версию — выберите другую.')}
             </div>
           ) : (
             <Select value={loaderVersion} onChange={(e) => setLoaderVersion(e.target.value)}>
               {loaders.map((l) => (
                 <option key={l.version} value={l.version}>
-                  {l.version} {l.label ?? (l.stable ? '(стабильная)' : '')}
+                  {l.version} {l.label ?? (l.stable ? t('(стабильная)') : '')}
                 </option>
               ))}
             </Select>
@@ -254,16 +255,16 @@ export function CreateInstanceModal({
         </Field>
       )}
 
-      <Field label="Память" hint="Выделяется игре. Для модов рекомендуется 4–8 ГБ">
+      <Field label={t("Память")} hint={t("Выделяется игре. Для модов рекомендуется 4–8 ГБ")}>
         <div className="row">
           <Slider value={memory} min={1024} max={32768} step={512} onChange={setMemory} />
-          <span className="value-pill">{memory} МБ</span>
+          <span className="value-pill">{memory} {t("МБ")}</span>
         </div>
       </Field>
 
       <div className="field">
         <div className="field-label">
-          <span>Иконка</span>
+          <span>{t("Иконка")}</span>
         </div>
         <div className="emoji-grid">
           {ICONS.map((e) => (

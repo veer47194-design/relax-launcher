@@ -2,6 +2,7 @@ export type Loader = 'vanilla' | 'fabric' | 'forge' | 'neoforge' | 'quilt'
 export type ContentKind = 'mod' | 'resourcepack' | 'shader'
 export type UiDensity = 'comfortable' | 'compact'
 export type FontFamily = 'default' | 'segoe' | 'mono' | 'serif'
+export type UiLanguage = 'ru' | 'en'
 export type GcPreset = 'off' | 'balanced' | 'aikar' | 'zgc'
 export type ThemeId =
   | 'relax'
@@ -47,6 +48,8 @@ export interface Settings {
   uiDensity: UiDensity
   fontSize: number
   fontFamily: FontFamily
+  /** Язык интерфейса лаунчера. */
+  language: UiLanguage
   reduceMotion: boolean
   /** Автоматически проверять обновления лаунчера при запуске. */
   autoUpdate: boolean

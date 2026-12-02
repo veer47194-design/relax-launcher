@@ -1,3 +1,4 @@
+import { setLanguage, t, tf } from './i18n'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AppState, ProgressEvent } from '../shared/types'
 import { api, cx, errText } from './api'
@@ -20,31 +21,31 @@ const Cosmetics = lazy(() => import('./pages/Cosmetics'))
 
 const NAV: { group: string; items: { page: Page; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] }[] = [
   {
-    group: 'Игра',
+    group: t('Игра'),
     items: [
-      { page: 'home', label: 'Главная', icon: 'home' },
-      { page: 'instances', label: 'Сборки', icon: 'layers' },
-      { page: 'versions', label: 'Версии', icon: 'grid' },
+      { page: 'home', label: t('Главная'), icon: 'home' },
+      { page: 'instances', label: t('Сборки'), icon: 'layers' },
+      { page: 'versions', label: t('Версии'), icon: 'grid' },
     ],
   },
   {
-    group: 'Контент',
+    group: t('Контент'),
     items: [
-      { page: 'mods', label: 'Моды', icon: 'puzzle' },
-      { page: 'modpacks', label: 'Сборки Modrinth', icon: 'package' },
-      { page: 'resourcepacks', label: 'Ресурс-паки', icon: 'box' },
-      { page: 'shaders', label: 'Шейдеры', icon: 'sparkles' },
-      { page: 'cosmetics', label: 'Косметика', icon: 'sparkles' },
+      { page: 'mods', label: t('Моды'), icon: 'puzzle' },
+      { page: 'modpacks', label: t('Сборки Modrinth'), icon: 'package' },
+      { page: 'resourcepacks', label: t('Ресурс-паки'), icon: 'box' },
+      { page: 'shaders', label: t('Шейдеры'), icon: 'sparkles' },
+      { page: 'cosmetics', label: t('Косметика'), icon: 'sparkles' },
     ],
   },
   {
-    group: 'Прочее',
+    group: t('Прочее'),
     items: [
-      { page: 'accounts', label: 'Аккаунты', icon: 'user' },
-      { page: 'screenshots', label: 'Скриншоты', icon: 'camera' },
-      { page: 'downloads', label: 'Загрузки', icon: 'download' },
-      { page: 'console', label: 'Консоль', icon: 'terminal' },
-      { page: 'settings', label: 'Настройки', icon: 'settings' },
+      { page: 'accounts', label: t('Аккаунты'), icon: 'user' },
+      { page: 'screenshots', label: t('Скриншоты'), icon: 'camera' },
+      { page: 'downloads', label: t('Загрузки'), icon: 'download' },
+      { page: 'console', label: t('Консоль'), icon: 'terminal' },
+      { page: 'settings', label: t('Настройки'), icon: 'settings' },
     ],
   },
 ]
@@ -76,6 +77,9 @@ export default function App() {
   useEffect(() => {
     stateRef.current = state
   }, [state])
+
+  // Язык должен примениться в том же рендере, где изменилась настройка.
+  setLanguage(state?.settings.language ?? 'ru')
 
   useEffect(() => {
     if (state) applyAppearance(state.settings)
@@ -188,8 +192,8 @@ export default function App() {
         const time = event.crashedAt
           ? new Date(event.crashedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
           : ''
-        const suspect = event.suspects?.[0] ? ` · подозревается: ${event.suspects[0]}` : ''
-        toast(`Произошёл краш${time ? ` в ${time}` : ''}${suspect}`, 'err')
+        const suspect = event.suspects?.[0] ? tf` · подозревается: ${event.suspects[0]}` : ''
+        toast(tf`Произошёл краш${time ? tf` в ${time}` : ''}${suspect}`, 'err')
       } else if (event.hints.length > 0) {
         toast(event.hints[0], 'err')
       }
@@ -226,7 +230,7 @@ export default function App() {
     async (instanceId: string) => {
       try {
         await api.launch.stop(instanceId)
-        toast('Останавливаем игру…', 'info')
+        toast(t('Останавливаем игру…'), 'info')
       } catch (e) {
         toast(errText(e), 'err')
       }
@@ -289,7 +293,7 @@ export default function App() {
   const importPack = useCallback(
     async (filePath: string) => {
       if (!/\.mrpack$/i.test(filePath)) {
-        toast('Перетащите файл сборки .mrpack', 'err')
+        toast(t('Перетащите файл сборки .mrpack'), 'err')
         return
       }
       setImporting(true)
@@ -298,7 +302,7 @@ export default function App() {
         await refresh()
         setSelected(result.instance.id)
         setPage('instances')
-        toast(`Сборка «${result.instance.name}» импортирована`, 'ok')
+        toast(tf`Сборка «${result.instance.name}» импортирована`, 'ok')
       } catch (e) {
         toast(errText(e), 'err')
       } finally {
@@ -419,10 +423,10 @@ export default function App() {
     return (
       <div className="splash">
         <div className="splash-mark">!</div>
-        <h2>Не удалось загрузить лаунчер</h2>
+        <h2>{t("Не удалось загрузить лаунчер")}</h2>
         <p>{loadError}</p>
         <button className="btn btn-primary btn-md" onClick={load}>
-          Повторить
+          {t("Повторить")}
         </button>
       </div>
     )
@@ -436,7 +440,7 @@ export default function App() {
         </div>
         <h2>Relax Launcher</h2>
         <div className="row" style={{ color: 'var(--muted)' }}>
-          <Spinner size={16} /> Загрузка…
+          <Spinner size={16} /> {t("Загрузка…")}
         </div>
       </div>
     )
@@ -465,20 +469,20 @@ export default function App() {
                 <div className="config-warning">
                   <Icon name="alert" size={15} />
                   <div className="grow">{state.warning}</div>
-                  <button className="icon-btn" onClick={() => setWarningHidden(true)} aria-label="Скрыть">
+                  <button className="icon-btn" onClick={() => setWarningHidden(true)} aria-label={t("Скрыть")}>
                     <Icon name="x" size={13} />
                   </button>
                 </div>
               )}
               <div className="page-stage">
-                <Suspense fallback={<div className="page-loading"><Spinner size={18} /> Загрузка раздела…</div>}>
+                <Suspense fallback={<div className="page-loading"><Spinner size={18} /> {t("Загрузка раздела…")}</div>}>
                   {page === 'home' && <Home />}
                   {page === 'instances' && <Instances />}
                   {page === 'versions' && <Versions />}
-                  {page === 'mods' && <Mods title="Моды" initialTab="catalog" />}
+                  {page === 'mods' && <Mods title={t("Моды")} initialTab="catalog" />}
                   {page === 'modpacks' && <Modpacks />}
-                  {page === 'resourcepacks' && <Mods title="Ресурс-паки" initialTab="resourcepacks" />}
-                  {page === 'shaders' && <Mods title="Шейдеры" initialTab="shaders" />}
+                  {page === 'resourcepacks' && <Mods title={t("Ресурс-паки")} initialTab="resourcepacks" />}
+                  {page === 'shaders' && <Mods title={t("Шейдеры")} initialTab="shaders" />}
                   {page === 'cosmetics' && <Cosmetics />}
                   {page === 'accounts' && <Accounts />}
                   {page === 'screenshots' && <Screenshots />}
@@ -496,8 +500,8 @@ export default function App() {
             <div className="drop-card">
               <button
                 className="drop-close"
-                aria-label="Закрыть подсказку"
-                title="Закрыть"
+                aria-label={t("Закрыть подсказку")}
+                title={t("Закрыть")}
                 onClick={() => {
                   dragDepth.current = 0
                   setDragging(false)
@@ -508,15 +512,15 @@ export default function App() {
               <div className="drop-icon">
                 <Icon name="package" size={34} />
               </div>
-              <h2>Отпустите .mrpack</h2>
-              <p>Сборка установится как новая и сразу появится в разделе «Сборки»</p>
+              <h2>{t("Отпустите .mrpack")}</h2>
+              <p>{t("Сборка установится как новая и сразу появится в разделе «Сборки»")}</p>
             </div>
           </div>
         )}
 
         {importing && (
           <div className="import-pill">
-            <Spinner size={14} /> Импорт сборки…
+            <Spinner size={14} /> {t("Импорт сборки…")}
           </div>
         )}
 
@@ -528,7 +532,7 @@ export default function App() {
                 size={16}
               />
               <div className="grow">{item.text}</div>
-              <button className="icon-btn" onClick={() => dismissToast(item.id)} aria-label="Закрыть">
+              <button className="icon-btn" onClick={() => dismissToast(item.id)} aria-label={t("Закрыть")}>
                 <Icon name="x" size={13} />
               </button>
             </div>
@@ -561,13 +565,13 @@ function TitleBar() {
         Relax Launcher
       </div>
       <div className="tb-controls">
-        <button onClick={() => api.window.minimize()} title="Свернуть">
+        <button onClick={() => api.window.minimize()} title={t("Свернуть")}>
           <Icon name="minimize" size={15} />
         </button>
-        <button onClick={() => api.window.toggleMaximize()} title={maximized ? 'Восстановить' : 'Развернуть'}>
+        <button onClick={() => api.window.toggleMaximize()} title={maximized ? t('Восстановить') : t('Развернуть')}>
           <Icon name={maximized ? 'restore' : 'maximize'} size={13} />
         </button>
-        <button className="tb-close" onClick={() => api.window.close()} title="Закрыть">
+        <button className="tb-close" onClick={() => api.window.close()} title={t("Закрыть")}>
           <Icon name="close" size={15} />
         </button>
       </div>
@@ -626,7 +630,7 @@ function Sidebar() {
         {running.size > 0 && (
           <button className="running-note" onClick={() => openConsole([...running][0])}>
             <span className="nav-live" />
-            <span>Игра запущена</span>
+            <span>{t("Игра запущена")}</span>
           </button>
         )}
         <button className="account-chip" onClick={() => go('accounts')}>
@@ -642,15 +646,15 @@ function Sidebar() {
             </span>
           )}
           <div className="account-chip-info">
-            <strong>{account?.name ?? 'Нет аккаунта'}</strong>
+            <strong>{account?.name ?? t('Нет аккаунта')}</strong>
             <span>
               {account
                 ? account.type === 'ely'
                   ? 'Ely.by'
                   : account.type === 'microsoft'
                     ? 'Microsoft'
-                    : 'Офлайн-аккаунт'
-                : 'Нажмите, чтобы добавить'}
+                    : t('Офлайн-аккаунт')
+                : t('Нажмите, чтобы добавить')}
             </span>
           </div>
           {!account && (
@@ -659,7 +663,7 @@ function Sidebar() {
             </span>
           )}
         </button>
-        {instance && <div className="tiny" style={{ padding: '8px 10px 0' }}>Сборка: {instance.name}</div>}
+        {instance && <div className="tiny" style={{ padding: '8px 10px 0' }}>{t("Сборка:")} {instance.name}</div>}
         {version && <div className="sidebar-version">Relax Launcher v{version}</div>}
       </div>
     </aside>
@@ -695,16 +699,16 @@ function ProgressToast({
           <Spinner size={15} />
         )}
         <span className="grow">{progress.error ?? progress.title}</span>
-        <button className="icon-btn" onClick={onClose} aria-label="Скрыть">
+        <button className="icon-btn" onClick={onClose} aria-label={t("Скрыть")}>
           <Icon name="x" size={13} />
         </button>
       </div>
       {!progress.error && <ProgressBar value={progress.current} max={progress.total || 1} />}
       <div className="progress-toast-detail">
-        <span>{progress.error ?? (progress.done ? 'Готово' : paused ? 'На паузе' : progress.phase)}</span>
+        <span>{progress.error ?? (progress.done ? t('Готово') : paused ? t('На паузе') : progress.phase)}</span>
         <span>
           {!progress.done && progress.total > 0
-            ? `${percent}% · осталось ${remaining}`
+            ? tf`${percent}% · осталось ${remaining}`
             : ''}
         </span>
       </div>
@@ -717,11 +721,11 @@ function ProgressToast({
         <div className="progress-toast-actions">
           <button className="progress-action" onClick={() => onPause(!paused)}>
             <Icon name={paused ? 'play' : 'pause'} size={12} />
-            {paused ? 'Продолжить' : 'Пауза'}
+            {paused ? t('Продолжить') : t('Пауза')}
           </button>
           <button className="progress-action danger" onClick={onCancel}>
             <Icon name="stop" size={11} />
-            Остановить
+            {t("Остановить")}
           </button>
         </div>
       )}

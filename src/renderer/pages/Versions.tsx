@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { Loader, VersionManifest } from '../../shared/types'
 import { api, errText, fmtDate, loadManifest } from '../api'
@@ -8,8 +9,8 @@ import { CreateInstanceModal } from '../components/create-instance'
 type Tab = 'release' | 'snapshot' | 'all'
 
 const TYPE_LABEL: Record<string, { label: string; tone: 'green' | 'amber' | 'neutral' }> = {
-  release: { label: 'Релиз', tone: 'green' },
-  snapshot: { label: 'Снапшот', tone: 'amber' },
+  release: { label: t('Релиз'), tone: 'green' },
+  snapshot: { label: t('Снапшот'), tone: 'amber' },
   old_beta: { label: 'Beta', tone: 'neutral' },
   old_alpha: { label: 'Alpha', tone: 'neutral' },
 }
@@ -67,12 +68,12 @@ export default function Versions() {
     try {
       const result = await api.versions.install(id)
       if (result.cancelled) {
-        toast(`Скачивание Minecraft ${id} остановлено`, 'info')
+        toast(tf`Скачивание Minecraft ${id} остановлено`, 'info')
         await loadInstalled()
         return
       }
       setInstalled((prev) => new Set(prev).add(id))
-      toast(`Minecraft ${id} установлен`, 'ok')
+      toast(tf`Minecraft ${id} установлен`, 'ok')
       await refresh()
     } catch (e) {
       toast(errText(e), 'err')
@@ -90,7 +91,7 @@ export default function Versions() {
         next.delete(id)
         return next
       })
-      toast(`Файлы Minecraft ${id} удалены`, 'ok')
+      toast(tf`Файлы Minecraft ${id} удалены`, 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -103,7 +104,7 @@ export default function Versions() {
     try {
       const m = await loadManifest(true)
       setManifest(m)
-      toast('Список версий обновлён', 'ok')
+      toast(t('Список версий обновлён'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -114,15 +115,15 @@ export default function Versions() {
   return (
     <div>
       <PageHeader
-        title="Версии Minecraft"
-        subtitle="Все релизы и снапшоты напрямую с серверов Mojang"
+        title={t("Версии Minecraft")}
+        subtitle={t("Все релизы и снапшоты напрямую с серверов Mojang")}
         actions={
           <>
             <Button variant="soft" icon="refresh" loading={refreshing} onClick={refreshManifest}>
-              Обновить
+              {t("Обновить")}
             </Button>
             <Button variant="primary" icon="plus" onClick={() => openCreate('')}>
-              Новая сборка
+              {t("Новая сборка")}
             </Button>
           </>
         }
@@ -136,16 +137,16 @@ export default function Versions() {
             setLimit(120)
           }}
           items={[
-            { value: 'release', label: 'Релизы' },
-            { value: 'snapshot', label: 'Снапшоты' },
-            { value: 'all', label: 'Все' },
+            { value: 'release', label: t('Релизы') },
+            { value: 'snapshot', label: t('Снапшоты') },
+            { value: 'all', label: t('Все') },
           ]}
         />
         <div className="search" style={{ flex: 1, minWidth: 220 }}>
           <Icon name="search" size={17} />
           <input
             value={query}
-            placeholder="Поиск версии, например 1.21.4"
+            placeholder={t("Поиск версии, например 1.21.4")}
             onChange={(e) => {
               setQuery(e.target.value)
               setLimit(120)
@@ -155,7 +156,7 @@ export default function Versions() {
         </div>
         {manifest && (
           <span className="tiny">
-            Всего: {list.length} · последняя {manifest.latest.release}
+            {t("Всего:")} {list.length} {t("· последняя")} {manifest.latest.release}
           </span>
         )}
       </div>
@@ -163,18 +164,16 @@ export default function Versions() {
       <div className="info-banner" style={{ marginBottom: 14 }}>
         <Icon name="info" size={17} />
         <div>
-          Скачивать версию отдельно не обязательно: при первом запуске сборки все файлы и Java
-          установятся автоматически. Кнопки справа создают сборку с нужным загрузчиком: Vanilla, Fabric
-          или Forge.
+          {t("Скачивать версию отдельно не обязательно: при первом запуске сборки все файлы и Java\n          установятся автоматически. Кнопки справа создают сборку с нужным загрузчиком: Vanilla, Fabric\n          или Forge.")}
         </div>
       </div>
 
       {!manifest ? (
         <div className="spinner-block">
-          <Spinner size={22} /> Загрузка манифеста Mojang…
+          <Spinner size={22} /> {t("Загрузка манифеста Mojang…")}
         </div>
       ) : shown.length === 0 ? (
-        <EmptyState icon="search" title="Версии не найдены" text="Попробуйте изменить запрос или вкладку." />
+        <EmptyState icon="search" title={t("Версии не найдены")} text={t("Попробуйте изменить запрос или вкладку.")} />
       ) : (
         <>
           <div className="version-list">
@@ -191,10 +190,10 @@ export default function Versions() {
                   <div className="version-actions">
                     {isInstalled && (
                       <Badge tone="green" className="hide-sm">
-                        Установлено
+                        {t("Установлено")}
                       </Badge>
                     )}
-                    {v.id === manifest.latest.release && <Badge tone="accent">Последняя</Badge>}
+                    {v.id === manifest.latest.release && <Badge tone="accent">{t("Последняя")}</Badge>}
                     <Button
                       size="sm"
                       variant={isInstalled ? 'ghost' : 'soft'}
@@ -202,17 +201,17 @@ export default function Versions() {
                       loading={installing === v.id}
                       onClick={() => install(v.id)}
                     >
-                      {isInstalled ? 'Проверить' : 'Скачать'}
+                      {isInstalled ? t('Проверить') : t('Скачать')}
                     </Button>
                     {isInstalled && (
                       <ConfirmButton
                         size="sm"
-                        confirmText="Удалить файлы?"
+                        confirmText={t("Удалить файлы?")}
                         onConfirm={() => {
                           if (removing !== v.id) void remove(v.id)
                         }}
                       >
-                        Удалить
+                        {t("Удалить")}
                       </ConfirmButton>
                     )}
                     <div className="version-loader-actions">
@@ -240,7 +239,7 @@ export default function Versions() {
           {shown.length < list.length && (
             <div className="load-more">
               <Button variant="soft" onClick={() => setLimit((n) => n + 150)}>
-                Показать ещё ({list.length - shown.length})
+                {t("Показать ещё (")}{list.length - shown.length})
               </Button>
             </div>
           )}

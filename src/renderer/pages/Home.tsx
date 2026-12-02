@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { VersionManifest } from '../../shared/types'
 import { api, fmtDate, fmtPlaytime, loadManifest, loaderLabel, timeAgo } from '../api'
@@ -53,18 +54,18 @@ export default function Home() {
         ? 'macOS'
         : sys?.platform === 'linux'
           ? 'Linux'
-          : 'Система'
+          : t('Система')
   const themeName = themeById(state.settings.theme).name
   const customAccent = state.settings.accentColor
 
   const playButton = instance ? (
     !account ? (
       <Button variant="primary" className="btn-play" icon="user" onClick={() => go('accounts')}>
-        Добавить аккаунт
+        {t("Добавить аккаунт")}
       </Button>
     ) : isRunning ? (
       <Button variant="primary" className="btn-play btn-stop" icon="stop" onClick={() => stop(instance.id)}>
-        Остановить
+        {t("Остановить")}
       </Button>
     ) : (
       <Button
@@ -74,7 +75,7 @@ export default function Home() {
         loading={isLaunching}
         onClick={() => start(instance.id)}
       >
-        {isLaunching ? 'Запуск…' : 'Играть'}
+        {isLaunching ? t('Запуск…') : t('Играть')}
       </Button>
     )
   ) : null
@@ -82,11 +83,11 @@ export default function Home() {
   return (
     <div>
       <PageHeader
-        title="Главная"
-        subtitle="Всё готово к игре — выберите сборку и нажмите «Играть»"
+        title={t("Главная")}
+        subtitle={t("Всё готово к игре — выберите сборку и нажмите «Играть»")}
         actions={
           <Button variant="soft" icon="plus" onClick={() => setCreateOpen(true)}>
-            Новая сборка
+            {t("Новая сборка")}
           </Button>
         }
       />
@@ -94,11 +95,11 @@ export default function Home() {
       <div className="sys-strip">
         <span className="sys-chip">
           <Icon name="cpu" size={14} />
-          {sys ? <b>{sys.cpus} ядер</b> : 'CPU'}
+          {sys ? <b>{sys.cpus} {t("ядер")}</b> : 'CPU'}
         </span>
         <span className="sys-chip">
           <Icon name="memory" size={14} />
-          {sys ? <b>{Math.round(sys.totalMemMb / 1024)} ГБ</b> : 'ОЗУ'}
+          {sys ? <b>{Math.round(sys.totalMemMb / 1024)} {t("ГБ")}</b> : t('ОЗУ')}
         </span>
         <span className="sys-chip">
           <Icon name="grid" size={14} />
@@ -108,21 +109,21 @@ export default function Home() {
         <button
           className="sys-chip sys-chip-action"
           onClick={() => go('settings')}
-          title="Настроить тему и оформление"
+          title={t("Настроить тему и оформление")}
         >
           <Icon name="sparkles" size={14} />
           {customAccent ? (
             <>
-              Акцент <b>{customAccent}</b>
+              {t("Акцент")} <b>{customAccent}</b>
             </>
           ) : (
             <>
-              Тема <b>{themeName}</b>
+              {t("Тема")} <b>{themeName}</b>
             </>
           )}
         </button>
         <span className="sys-hint">
-          <kbd>Ctrl</kbd>+<kbd>1…0</kbd> разделы · <kbd>Ctrl</kbd>+<kbd>,</kbd> настройки
+          <kbd>Ctrl</kbd>+<kbd>1…0</kbd> {t("разделы ·")} <kbd>Ctrl</kbd>+<kbd>,</kbd> {t("настройки")}
         </span>
       </div>
 
@@ -130,10 +131,10 @@ export default function Home() {
         <div className="info-banner warn" style={{ marginBottom: 14 }}>
           <Icon name="user" size={17} />
           <div className="grow">
-            Добавьте офлайн-аккаунт — он нужен для входа в игру и сохранения прогресса.
+            {t("Добавьте офлайн-аккаунт — он нужен для входа в игру и сохранения прогресса.")}
           </div>
           <Button size="sm" variant="soft" onClick={() => go('accounts')}>
-            Добавить
+            {t("Добавить")}
           </Button>
         </div>
       )}
@@ -150,31 +151,31 @@ export default function Home() {
                 )}
               </div>
               <div className="hero-info">
-                <div className="hero-kicker">Текущая сборка</div>
+                <div className="hero-kicker">{t("Текущая сборка")}</div>
                 <div className="hero-title">{instance.name}</div>
                 <div className="hero-chips">
                   <Badge tone="accent">Minecraft {instance.mcVersion}</Badge>
                   <Badge>{loaderLabel(instance.loader, instance.loaderVersion)}</Badge>
-                  <Badge>{memory} МБ</Badge>
-                  {isRunning && <Badge tone="green">В игре</Badge>}
+                  <Badge>{memory} {t("МБ")}</Badge>
+                  {isRunning && <Badge tone="green">{t("В игре")}</Badge>}
                 </div>
               </div>
             </div>
             <div className="hero-bottom">
               {playButton}
               <Button variant="soft" icon="settings" onClick={() => setSettingsOpen(true)}>
-                Настройки
+                {t("Настройки")}
               </Button>
               <Button variant="ghost" icon="terminal" onClick={() => openConsole(instance.id)}>
-                Консоль
+                {t("Консоль")}
               </Button>
               <Button
                 variant="ghost"
                 icon="folder"
                 onClick={() => api.app.openPath('instance', instance.id)}
-                title="Открыть папку сборки"
+                title={t("Открыть папку сборки")}
               >
-                Папка
+                {t("Папка")}
               </Button>
             </div>
           </Card>
@@ -186,7 +187,7 @@ export default function Home() {
               </div>
               <div className="stat-info">
                 <strong>{timeAgo(instance.lastPlayed)}</strong>
-                <span>Последний запуск</span>
+                <span>{t("Последний запуск")}</span>
               </div>
             </div>
             <div className="stat">
@@ -195,7 +196,7 @@ export default function Home() {
               </div>
               <div className="stat-info">
                 <strong>{fmtPlaytime(instance.playtimeMs)}</strong>
-                <span>Всего в игре</span>
+                <span>{t("Всего в игре")}</span>
               </div>
             </div>
             <div className="stat">
@@ -204,7 +205,7 @@ export default function Home() {
               </div>
               <div className="stat-info">
                 <strong>{instance.loader !== 'vanilla' ? (modCount ?? '…') : '—'}</strong>
-                <span>{instance.loader !== 'vanilla' ? 'Активных модов' : 'Vanilla без модов'}</span>
+                <span>{instance.loader !== 'vanilla' ? t('Активных модов') : t('Vanilla без модов')}</span>
               </div>
             </div>
             <div className="stat">
@@ -212,8 +213,8 @@ export default function Home() {
                 <Icon name="memory" size={17} />
               </div>
               <div className="stat-info">
-                <strong>{memory} МБ</strong>
-                <span>Выделено памяти</span>
+                <strong>{memory} {t("МБ")}</strong>
+                <span>{t("Выделено памяти")}</span>
               </div>
             </div>
           </Card>
@@ -221,34 +222,33 @@ export default function Home() {
       ) : (
         <Card className="hero-main">
           <div>
-            <div className="hero-kicker">Добро пожаловать</div>
+            <div className="hero-kicker">{t("Добро пожаловать")}</div>
             <div className="hero-title" style={{ fontSize: 34, whiteSpace: 'normal' }}>
-              Соберите свою идеальную Minecraft
+              {t("Соберите свою идеальную Minecraft")}
             </div>
             <p className="muted" style={{ marginTop: 10, maxWidth: 620 }}>
-              Vanilla, Fabric, моды и готовые сборки с Modrinth — в одном лаунчере. Java и все файлы
-              скачиваются автоматически, а встроенный FPS Boost выжимает максимум из вашего ПК.
+              {t("Vanilla, Fabric, моды и готовые сборки с Modrinth — в одном лаунчере. Java и все файлы\n              скачиваются автоматически, а встроенный FPS Boost выжимает максимум из вашего ПК.")}
             </p>
             <div className="hero-chips" style={{ marginTop: 16 }}>
               <Badge tone="accent">Minecraft 26.3+</Badge>
               <Badge>Fabric</Badge>
               <Badge>Modrinth</Badge>
-              <Badge tone="green">Офлайн-аккаунты</Badge>
+              <Badge tone="green">{t("Офлайн-аккаунты")}</Badge>
             </div>
           </div>
           <div className="hero-bottom">
             <Button variant="primary" className="btn-play" icon="plus" onClick={() => setCreateOpen(true)}>
-              Создать первую сборку
+              {t("Создать первую сборку")}
             </Button>
             <Button variant="soft" icon="user" onClick={() => go('accounts')}>
-              Добавить аккаунт
+              {t("Добавить аккаунт")}
             </Button>
           </div>
         </Card>
       )}
 
       <div className="section-title">
-        <h2>Быстрый доступ</h2>
+        <h2>{t("Быстрый доступ")}</h2>
       </div>
       <div className="quick-grid">
         <Card
@@ -261,8 +261,8 @@ export default function Home() {
             <Icon name="plus" size={20} />
           </div>
           <div className="quick-text">
-            <strong>Новая сборка</strong>
-            <span>Vanilla или Fabric</span>
+            <strong>{t("Новая сборка")}</strong>
+            <span>{t("Vanilla или Fabric")}</span>
           </div>
           <Icon name="arrowRight" size={16} className="arrow" />
         </Card>
@@ -279,8 +279,8 @@ export default function Home() {
             <Icon name="puzzle" size={20} />
           </div>
           <div className="quick-text">
-            <strong>Моды Modrinth</strong>
-            <span>Тысячи модов в один клик</span>
+            <strong>{t("Моды Modrinth")}</strong>
+            <span>{t("Тысячи модов в один клик")}</span>
           </div>
           <Icon name="arrowRight" size={16} className="arrow" />
         </Card>
@@ -298,7 +298,7 @@ export default function Home() {
           </div>
           <div className="quick-text">
             <strong>FPS Boost</strong>
-            <span>Sodium, Lithium и другие</span>
+            <span>{t("Sodium, Lithium и другие")}</span>
           </div>
           <Icon name="arrowRight" size={16} className="arrow" />
         </Card>
@@ -312,21 +312,21 @@ export default function Home() {
             <Icon name="package" size={20} />
           </div>
           <div className="quick-text">
-            <strong>Сборки Modrinth</strong>
-            <span>Готовые модпаки</span>
+            <strong>{t("Сборки Modrinth")}</strong>
+            <span>{t("Готовые модпаки")}</span>
           </div>
           <Icon name="arrowRight" size={16} className="arrow" />
         </Card>
       </div>
 
       <div className="section-title">
-        <h2>Последние версии Minecraft</h2>
+        <h2>{t("Последние версии Minecraft")}</h2>
         <button className="btn btn-ghost btn-sm" onClick={() => go('versions')}>
-          Все версии <Icon name="chevronRight" size={14} />
+          {t("Все версии")} <Icon name="chevronRight" size={14} />
         </button>
       </div>
       {latestReleases.length === 0 ? (
-        <div className="spinner-block">Загрузка манифеста Mojang…</div>
+        <div className="spinner-block">{t("Загрузка манифеста Mojang…")}</div>
       ) : (
         <div className="version-list">
           {latestReleases.map((v) => (
@@ -338,7 +338,7 @@ export default function Home() {
               </span>
               <div className="version-actions">
                 <Button size="sm" variant="soft" icon="plus" onClick={() => setCreateOpen(true)}>
-                  Сборка
+                  {t("Сборка")}
                 </Button>
               </div>
             </div>
@@ -349,9 +349,9 @@ export default function Home() {
       {state.instances.length > 1 && (
         <>
           <div className="section-title">
-            <h2>Мои сборки</h2>
+            <h2>{t("Мои сборки")}</h2>
             <button className="btn btn-ghost btn-sm" onClick={() => go('instances')}>
-              Управление <Icon name="chevronRight" size={14} />
+              {t("Управление")} <Icon name="chevronRight" size={14} />
             </button>
           </div>
           <div className="instance-grid">
@@ -385,7 +385,7 @@ export default function Home() {
                       start(i.id)
                     }}
                   >
-                    Играть
+                    {t("Играть")}
                   </Button>
                 </div>
               </Card>

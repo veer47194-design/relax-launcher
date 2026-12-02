@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import type {
   BackgroundStyle,
@@ -7,6 +8,7 @@ import type {
   Settings as SettingsType,
   ThemeId,
   UiDensity,
+  UiLanguage,
 } from '../../shared/types'
 import { api, errText, cx } from '../api'
 import { useApp } from '../context'
@@ -22,7 +24,7 @@ interface AppInfo {
 }
 
 const GC_PRESETS: { value: GcPreset; label: string }[] = [
-  { value: 'off', label: 'Без флагов' },
+  { value: 'off', label: t('Без флагов') },
   { value: 'balanced', label: 'Balanced' },
   { value: 'aikar', label: 'Aikar' },
   { value: 'zgc', label: 'ZGC' },
@@ -101,11 +103,11 @@ export default function Settings() {
       const info = await api.update.check(true)
       if (info.available) {
         window.dispatchEvent(new CustomEvent('relax:update-available', { detail: info }))
-        toast(`Доступно обновление ${info.version}`, 'ok')
+        toast(tf`Доступно обновление ${info.version}`, 'ok')
       } else if (info.error) {
         toast(info.error, 'err')
       } else {
-        toast('У вас последняя версия лаунчера', 'ok')
+        toast(t('У вас последняя версия лаунчера'), 'ok')
       }
     } catch (e) {
       toast(errText(e), 'err')
@@ -121,8 +123,8 @@ export default function Settings() {
       setCfState(status)
       toast(
         status.configured
-          ? 'CurseForge API подключён'
-          : status.error ?? 'CurseForge API недоступен',
+          ? t('CurseForge API подключён')
+          : status.error ?? t('CurseForge API недоступен'),
         status.configured ? 'ok' : 'err',
       )
     } catch (e) {
@@ -136,7 +138,7 @@ export default function Settings() {
     try {
       const list = await api.java.detect()
       setJavaList(list)
-      if (list.length === 0) toast('Java не найдена. Включите автозагрузку или укажите путь вручную.', 'info')
+      if (list.length === 0) toast(t('Java не найдена. Включите автозагрузку или укажите путь вручную.'), 'info')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -151,14 +153,14 @@ export default function Settings() {
 
   const pickBackground = async () => {
     const file = await api.app.pickFile([
-      { name: 'Изображения', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'] },
+      { name: t('Изображения'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif'] },
     ])
     if (!file) return
     setWallpaperBusy(true)
     try {
       const next = await api.settings.setBackground(file)
       setState(next)
-      toast('Свой фон установлен', 'ok')
+      toast(t('Свой фон установлен'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -170,7 +172,7 @@ export default function Settings() {
     try {
       const next = await api.settings.setBackground(null)
       setState(next)
-      toast('Фон сброшен', 'ok')
+      toast(t('Фон сброшен'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     }
@@ -180,12 +182,12 @@ export default function Settings() {
     const dir = await api.app.pickDirectory()
     if (!dir || dir === s.rootDir) return
     await update({ rootDir: dir })
-    toast('Папка данных изменена. Существующие сборки останутся в старой папке.', 'info')
+    toast(t('Папка данных изменена. Существующие сборки останутся в старой папке.'), 'info')
   }
 
   return (
     <div>
-      <PageHeader title="Настройки" subtitle="Лаунчер, Java и оптимизация Minecraft" />
+      <PageHeader title={t("Настройки")} subtitle={t("Лаунчер, Java и оптимизация Minecraft")} />
 
       <div className="settings-stack">
         <Card className="settings-card">
@@ -194,15 +196,15 @@ export default function Settings() {
               <Icon name="memory" size={18} />
             </div>
             <div>
-              <h3>Производительность</h3>
-              <p>Память и флаги JVM по умолчанию для новых сборок</p>
+              <h3>{t("Производительность")}</h3>
+              <p>{t("Память и флаги JVM по умолчанию для новых сборок")}</p>
             </div>
           </div>
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Память по умолчанию</strong>
-              <span>Сколько ОЗУ выделять игре. Для модов — 4–8 ГБ.</span>
+              <strong>{t("Память по умолчанию")}</strong>
+              <span>{t("Сколько ОЗУ выделять игре. Для модов — 4–8 ГБ.")}</span>
             </div>
             <div className="settings-row-control wide">
               <Slider
@@ -215,15 +217,15 @@ export default function Settings() {
                   queue({ memoryMb: v })
                 }}
               />
-              <span className="value-pill">{memory} МБ</span>
+              <span className="value-pill">{memory} {t("МБ")}</span>
             </div>
           </div>
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Настройка сборщика мусора</strong>
+              <strong>{t("Настройка сборщика мусора")}</strong>
               <span>
-                Aikar — максимальная плавность, ZGC — современная пауза-less сборка для Java 21+.
+                {t("Aikar — максимальная плавность, ZGC — современная пауза-less сборка для Java 21+.")}
               </span>
             </div>
             <div className="settings-row-control">
@@ -243,8 +245,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Свои аргументы JVM</strong>
-              <span>Добавляются к каждой сборке. Например: -XX:+UseStringDeduplication</span>
+              <strong>{t("Свои аргументы JVM")}</strong>
+              <span>{t("Добавляются к каждой сборке. Например: -XX:+UseStringDeduplication")}</span>
             </div>
           </div>
           <textarea
@@ -260,8 +262,7 @@ export default function Settings() {
           <div className="info-banner">
             <Icon name="sparkles" size={17} />
             <div>
-              Для максимального FPS установите набор оптимизаций во вкладке <b>Моды → Оптимизация</b>.
-              Он не влияет на геймплей и легко отключается.
+              {t("Для максимального FPS установите набор оптимизаций во вкладке")} <b>{t("Моды → Оптимизация")}</b>{t(".\n              Он не влияет на геймплей и легко отключается.")}
             </div>
           </div>
         </Card>
@@ -273,14 +274,14 @@ export default function Settings() {
             </div>
             <div>
               <h3>Java</h3>
-              <p>Лаунчер сам скачивает нужную версию Java от Mojang</p>
+              <p>{t("Лаунчер сам скачивает нужную версию Java от Mojang")}</p>
             </div>
           </div>
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Автоматическая Java</strong>
-              <span>Скачивать официальный рантайм под выбранную версию Minecraft</span>
+              <strong>{t("Автоматическая Java")}</strong>
+              <span>{t("Скачивать официальный рантайм под выбранную версию Minecraft")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle checked={s.autoJava} onChange={(v) => update({ autoJava: v })} />
@@ -289,16 +290,16 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Своя Java</strong>
-              <span>{s.javaPath ? s.javaPath : 'Не выбрана — используется автоматическая'}</span>
+              <strong>{t("Своя Java")}</strong>
+              <span>{s.javaPath ? s.javaPath : t('Не выбрана — используется автоматическая')}</span>
             </div>
             <div className="settings-row-control">
               <Button variant="soft" icon="folder" onClick={pickJava}>
-                Выбрать
+                {t("Выбрать")}
               </Button>
               {s.javaPath && (
                 <Button variant="ghost" icon="x" onClick={() => update({ javaPath: null })}>
-                  Сбросить
+                  {t("Сбросить")}
                 </Button>
               )}
             </div>
@@ -306,10 +307,10 @@ export default function Settings() {
 
           <div className="row-between">
             <span className="tiny">
-              Установленные рантаймы: {runtimes.length > 0 ? runtimes.map((r) => r.component).join(', ') : 'нет'}
+              {t("Установленные рантаймы:")} {runtimes.length > 0 ? runtimes.map((r) => r.component).join(', ') : t('нет')}
             </span>
             <Button variant="soft" icon="search" loading={detecting} onClick={detectJava}>
-              Найти Java в системе
+              {t("Найти Java в системе")}
             </Button>
           </div>
 
@@ -325,7 +326,7 @@ export default function Settings() {
                     </div>
                   </div>
                   <Button size="sm" variant="soft" onClick={() => update({ javaPath: java.path })}>
-                    Использовать
+                    {t("Использовать")}
                   </Button>
                 </div>
               ))}
@@ -339,8 +340,8 @@ export default function Settings() {
               <Icon name="sparkles" size={18} />
             </div>
             <div>
-              <h3>Внешний вид</h3>
-              <p>Тема, акцент и атмосфера лаунчера</p>
+              <h3>{t("Внешний вид")}</h3>
+              <p>{t("Тема, акцент и атмосфера лаунчера")}</p>
             </div>
           </div>
 
@@ -358,7 +359,7 @@ export default function Settings() {
                 />
                 <span className="theme-info">
                   <strong>{theme.name}</strong>
-                  <span>{theme.note}</span>
+                  <span>{t(theme.note)}</span>
                 </span>
                 {s.theme === theme.id && !s.accentColor && (
                   <span className="theme-check">
@@ -376,7 +377,7 @@ export default function Settings() {
                 className={cx('accent-swatch', (s.accentColor ?? '').toLowerCase() === color && 'active')}
                 style={{ background: color }}
                 title={color}
-                aria-label={`Акцент ${color}`}
+                aria-label={tf`Акцент ${color}`}
                 onClick={() => update({ accentColor: color })}
               >
                 {(s.accentColor ?? '').toLowerCase() === color && <Icon name="check" size={13} />}
@@ -386,8 +387,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Свой акцент</strong>
-              <span>Любой цвет вместо готовой темы. Сбросьте, чтобы вернуть палитру темы.</span>
+              <strong>{t("Свой акцент")}</strong>
+              <span>{t("Любой цвет вместо готовой темы. Сбросьте, чтобы вернуть палитру темы.")}</span>
             </div>
             <div className="settings-row-control">
               <label className="color-picker">
@@ -401,7 +402,7 @@ export default function Settings() {
               </label>
               {s.accentColor && (
                 <Button variant="ghost" icon="x" onClick={() => update({ accentColor: null })}>
-                  Сбросить
+                  {t("Сбросить")}
                 </Button>
               )}
             </div>
@@ -409,8 +410,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Фон окна</strong>
-              <span>Атмосферное свечение, сетка, волны, звёзды или строгая тёмная плоскость</span>
+              <strong>{t("Фон окна")}</strong>
+              <span>{t("Атмосферное свечение, сетка, волны, звёзды или строгая тёмная плоскость")}</span>
             </div>
             <div className="settings-row-control">
               <div className="segmented">
@@ -438,11 +439,11 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Свои обои</strong>
+              <strong>{t("Свои обои")}</strong>
               <span>
                 {s.backgroundImage
-                  ? 'Изображение установлено — поверх выбранного стиля фона'
-                  : 'PNG, JPG, WEBP, GIF или AVIF до 40 МБ'}
+                  ? t('Изображение установлено — поверх выбранного стиля фона')
+                  : t('PNG, JPG, WEBP, GIF или AVIF до 40 МБ')}
               </span>
             </div>
             <div className="settings-row-control">
@@ -455,11 +456,11 @@ export default function Settings() {
                 />
               )}
               <Button variant="soft" icon="folder" loading={wallpaperBusy} onClick={pickBackground}>
-                Выбрать
+                {t("Выбрать")}
               </Button>
               {s.backgroundImage && (
                 <Button variant="ghost" icon="x" onClick={clearBackground}>
-                  Убрать
+                  {t("Убрать")}
                 </Button>
               )}
             </div>
@@ -467,8 +468,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Прозрачность обоев</strong>
-              <span>Насколько сильно изображение видно под интерфейсом</span>
+              <strong>{t("Прозрачность обоев")}</strong>
+              <span>{t("Насколько сильно изображение видно под интерфейсом")}</span>
             </div>
             <div className="settings-row-control wide">
               <Slider
@@ -487,8 +488,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Плотность интерфейса</strong>
-              <span>Компактный режим уменьшает отступы и размер карточек</span>
+              <strong>{t("Плотность интерфейса")}</strong>
+              <span>{t("Компактный режим уменьшает отступы и размер карточек")}</span>
             </div>
             <div className="settings-row-control">
               <div className="segmented">
@@ -496,13 +497,13 @@ export default function Settings() {
                   className={cx(s.uiDensity === 'comfortable' && 'active')}
                   onClick={() => update({ uiDensity: 'comfortable' as UiDensity })}
                 >
-                  Комфортная
+                  {t("Комфортная")}
                 </button>
                 <button
                   className={cx(s.uiDensity === 'compact' && 'active')}
                   onClick={() => update({ uiDensity: 'compact' as UiDensity })}
                 >
-                  Компактная
+                  {t("Компактная")}
                 </button>
               </div>
             </div>
@@ -510,8 +511,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Размер текста и элементов</strong>
-              <span>Плавно масштабирует весь интерфейс лаунчера</span>
+              <strong>{t("Размер текста и элементов")}</strong>
+              <span>{t("Плавно масштабирует весь интерфейс лаунчера")}</span>
             </div>
             <div className="settings-row-control wide">
               <Slider
@@ -530,16 +531,41 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Шрифт интерфейса</strong>
-              <span>Можно заменить системный шрифт на моноширинный или классический</span>
+              <strong>{t("Язык интерфейса")}</strong>
+              <span>{t("Русский или английский — применяется сразу без перезапуска")}</span>
             </div>
             <div className="settings-row-control">
               <div className="segmented">
                 {(
                   [
-                    { value: 'default', label: 'Системный' },
+                    { value: 'ru', label: t('Русский') },
+                    { value: 'en', label: 'English' },
+                  ] as { value: UiLanguage; label: string }[]
+                ).map((lang) => (
+                  <button
+                    key={lang.value}
+                    className={cx(s.language === lang.value && 'active')}
+                    onClick={() => update({ language: lang.value })}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <strong>{t("Шрифт интерфейса")}</strong>
+              <span>{t("Можно заменить системный шрифт на моноширинный или классический")}</span>
+            </div>
+            <div className="settings-row-control">
+              <div className="segmented">
+                {(
+                  [
+                    { value: 'default', label: t('Системный') },
                     { value: 'segoe', label: 'Segoe' },
-                    { value: 'mono', label: 'Моно' },
+                    { value: 'mono', label: t('Моно') },
                     { value: 'serif', label: 'Serif' },
                   ] as { value: FontFamily; label: string }[]
                 ).map((font) => (
@@ -557,8 +583,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Меньше анимаций</strong>
-              <span>Отключить плавные переходы и свечения — для слабых ПК и спокойного интерфейса</span>
+              <strong>{t("Меньше анимаций")}</strong>
+              <span>{t("Отключить плавные переходы и свечения — для слабых ПК и спокойного интерфейса")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle checked={s.reduceMotion} onChange={(v) => update({ reduceMotion: v })} />
@@ -567,8 +593,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Автоматически проверять обновления</strong>
-              <span>Тихая проверка GitHub при запуске — без навязчивых окон</span>
+              <strong>{t("Автоматически проверять обновления")}</strong>
+              <span>{t("Тихая проверка GitHub при запуске — без навязчивых окон")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle checked={s.autoUpdate} onChange={(v) => update({ autoUpdate: v })} />
@@ -582,15 +608,15 @@ export default function Settings() {
               <Icon name="grid" size={18} />
             </div>
             <div>
-              <h3>Игра и лаунчер</h3>
-              <p>Разрешение, поведение окна и консоль</p>
+              <h3>{t("Игра и лаунчер")}</h3>
+              <p>{t("Разрешение, поведение окна и консоль")}</p>
             </div>
           </div>
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Размер окна игры</strong>
-              <span>Ширина × высота в пикселях</span>
+              <strong>{t("Размер окна игры")}</strong>
+              <span>{t("Ширина × высота в пикселях")}</span>
             </div>
             <div className="settings-row-control">
               <input
@@ -627,8 +653,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Полноэкранный режим</strong>
-              <span>Игра запускается на весь экран; настройку можно переопределить для отдельной сборки</span>
+              <strong>{t("Полноэкранный режим")}</strong>
+              <span>{t("Игра запускается на весь экран; настройку можно переопределить для отдельной сборки")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle
@@ -640,8 +666,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Сворачивать лаунчер при запуске</strong>
-              <span>Окно восстановится, когда игра закроется</span>
+              <strong>{t("Сворачивать лаунчер при запуске")}</strong>
+              <span>{t("Окно восстановится, когда игра закроется")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle
@@ -653,8 +679,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Открывать консоль при запуске</strong>
-              <span>Показывать логи игры и подсказки при падении</span>
+              <strong>{t("Открывать консоль при запуске")}</strong>
+              <span>{t("Показывать логи игры и подсказки при падении")}</span>
             </div>
             <div className="settings-row-control">
               <Toggle checked={s.showConsole} onChange={(v) => update({ showConsole: v })} />
@@ -663,8 +689,8 @@ export default function Settings() {
 
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Параллельные загрузки</strong>
-              <span>Больше — быстрее скачивание, но выше нагрузка на сеть</span>
+              <strong>{t("Параллельные загрузки")}</strong>
+              <span>{t("Больше — быстрее скачивание, но выше нагрузка на сеть")}</span>
             </div>
             <div className="settings-row-control wide">
               <Slider
@@ -688,8 +714,8 @@ export default function Settings() {
               <Icon name="folder" size={18} />
             </div>
             <div>
-              <h3>Папка данных</h3>
-              <p>Версии, библиотеки, ресурсы и сборки</p>
+              <h3>{t("Папка данных")}</h3>
+              <p>{t("Версии, библиотеки, ресурсы и сборки")}</p>
             </div>
           </div>
           <div className="settings-row">
@@ -698,15 +724,15 @@ export default function Settings() {
                 {s.rootDir}
               </strong>
               <span>
-                Смена папки не переносит уже скачанные файлы. Обычно менять её не нужно.
+                {t("Смена папки не переносит уже скачанные файлы. Обычно менять её не нужно.")}
               </span>
             </div>
             <div className="settings-row-control">
               <Button variant="soft" icon="folder" onClick={() => api.app.openPath('root')}>
-                Открыть
+                {t("Открыть")}
               </Button>
               <Button variant="outline" onClick={changeRoot}>
-                Изменить
+                {t("Изменить")}
               </Button>
             </div>
           </div>
@@ -719,23 +745,23 @@ export default function Settings() {
             </div>
             <div>
               <h3>CurseForge</h3>
-              <p>Второй источник модов и сборок рядом с Modrinth</p>
+              <p>{t("Второй источник модов и сборок рядом с Modrinth")}</p>
             </div>
           </div>
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>API-ключ CurseForge</strong>
+              <strong>{t("API-ключ CurseForge")}</strong>
               <span>
-                Нужен для поиска и установки. Получить можно в{' '}
+                {t("Нужен для поиска и установки. Получить можно в")}{' '}
                 <button
                   className="link-button"
                   onClick={() =>
                     api.app.openExternal('https://curseforge.overwolf.com/developers/')
                   }
                 >
-                  панели разработчика CurseForge
+                  {t("панели разработчика CurseForge")}
                 </button>
-                . Ключ хранится только локально.
+                {t(". Ключ хранится только локально.")}
               </span>
             </div>
             <div className="settings-row-control wide">
@@ -744,7 +770,7 @@ export default function Settings() {
                 type="password"
                 style={{ width: 260 }}
                 value={cfKey}
-                placeholder="Вставьте ключ"
+                placeholder={t("Вставьте ключ")}
                 spellCheck={false}
                 onChange={(e) => {
                   setCfKey(e.target.value)
@@ -755,18 +781,18 @@ export default function Settings() {
           </div>
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Подключение</strong>
+              <strong>{t("Подключение")}</strong>
               <span>
                 {cfState
                   ? cfState.configured
-                    ? 'API отвечает — можно искать моды и сборки'
-                    : cfState.error ?? 'API недоступен'
-                  : 'Нажмите «Проверить», чтобы увидеть статус'}
+                    ? t('API отвечает — можно искать моды и сборки')
+                    : cfState.error ?? t('API недоступен')
+                  : t('Нажмите «Проверить», чтобы увидеть статус')}
               </span>
             </div>
             <div className="settings-row-control">
               <Button size="sm" variant="soft" loading={cfBusy} onClick={checkCf}>
-                Проверить
+                {t("Проверить")}
               </Button>
             </div>
           </div>
@@ -778,23 +804,23 @@ export default function Settings() {
               <Icon name="leaf" size={18} />
             </div>
             <div>
-              <h3>О лаунчере</h3>
-              <p>Relax Launcher — быстрый и открытый</p>
+              <h3>{t("О лаунчере")}</h3>
+              <p>{t("Relax Launcher — быстрый и открытый")}</p>
             </div>
           </div>
           <div className="settings-row">
             <div className="settings-row-info">
-              <strong>Версия</strong>
+              <strong>{t("Версия")}</strong>
               <span>
                 {info ? `Relax Launcher ${info.version} · Electron ${info.electron} · ${info.platform}/${info.arch}` : '…'}
               </span>
             </div>
             <div className="settings-row-control">
               <Button variant="soft" icon="refresh" loading={checkingUpdate} onClick={checkUpdate}>
-                Проверить обновления
+                {t("Проверить обновления")}
               </Button>
               <Button variant="ghost" icon="terminal" onClick={() => api.app.openPath('logs')}>
-                Логи
+                {t("Логи")}
               </Button>
               <Button variant="ghost" icon="external" onClick={() => api.app.openExternal('https://modrinth.com')}>
                 Modrinth
@@ -804,7 +830,7 @@ export default function Settings() {
                 icon="external"
                 onClick={() => api.app.openExternal('https://relaxlr.github.io/')}
               >
-                Наш сайт
+                {t("Наш сайт")}
               </Button>
               <Button
                 variant="ghost"
@@ -818,8 +844,7 @@ export default function Settings() {
             </div>
           </div>
           <div className="tiny">
-            Данные игры: {info?.root ?? s.rootDir}. Моды и сборки загружаются с Modrinth, версии — с
-            официальных серверов Mojang.
+            {t("Данные игры:")} {info?.root ?? s.rootDir}{t(". Моды и сборки загружаются с Modrinth, версии — с\n            официальных серверов Mojang.")}
           </div>
         </Card>
       </div>

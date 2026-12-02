@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { createContext, useContext } from 'react'
 import type { AppState, Instance, ProgressEvent } from '../shared/types'
 
@@ -49,6 +50,6 @@ export const AppContext = createContext<AppCtx | null>(null)
 
 export function useApp(): AppCtx {
   const ctx = useContext(AppContext)
-  if (!ctx) throw new Error('AppContext не найден')
+  if (!ctx) throw new Error(t('AppContext не найден'))
   return ctx
 }

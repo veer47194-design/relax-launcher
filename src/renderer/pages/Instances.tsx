@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useState } from 'react'
 import { api, errText, fmtPlaytime, loaderLabel, timeAgo } from '../api'
 import { useApp } from '../context'
@@ -22,13 +23,13 @@ export default function Instances() {
     try {
       const report = await api.launch.preflight(id)
       if (report.errors.length === 0 && report.warnings.length === 0) {
-        toast('Проблем с модами не найдено', 'ok')
+        toast(t('Проблем с модами не найдено'), 'ok')
         return
       }
       const first = report.errors[0] ?? report.warnings[0]
       const count = report.errors.length || report.warnings.length
       toast(
-        `${report.errors.length ? 'Ошибки' : 'Предупреждения'}: ${first.message}${count > 1 ? ` (и ещё ${count - 1})` : ''}`,
+        `${report.errors.length ? t('Ошибки') : t('Предупреждения')}: ${first.message}${count > 1 ? tf` (и ещё ${count - 1})` : ''}`,
         report.errors.length ? 'err' : 'info',
       )
     } catch (e) {
@@ -39,11 +40,11 @@ export default function Instances() {
   return (
     <div>
       <PageHeader
-        title="Сборки"
-        subtitle="Каждая сборка — отдельные моды, настройки и сохранения"
+        title={t("Сборки")}
+        subtitle={t("Каждая сборка — отдельные моды, настройки и сохранения")}
         actions={
           <Button variant="primary" icon="plus" onClick={() => setCreateOpen(true)}>
-            Создать сборку
+            {t("Создать сборку")}
           </Button>
         }
       />
@@ -51,11 +52,11 @@ export default function Instances() {
       {sorted.length === 0 ? (
         <EmptyState
           icon="layers"
-          title="Сборок пока нет"
-          text="Создайте сборку Vanilla или Fabric — лаунчер сам скачает игру и подберёт Java."
+          title={t("Сборок пока нет")}
+          text={t("Создайте сборку Vanilla или Fabric — лаунчер сам скачает игру и подберёт Java.")}
           action={
             <Button variant="primary" icon="plus" onClick={() => setCreateOpen(true)}>
-              Создать сборку
+              {t("Создать сборку")}
             </Button>
           }
         />
@@ -80,12 +81,12 @@ export default function Instances() {
                       <span>Minecraft {i.mcVersion}</span>
                       <span className="dot" />
                       <span>{loaderLabel(i.loader, i.loaderVersion)}</span>
-                      {isRunning && <Badge tone="green">В игре</Badge>}
+                      {isRunning && <Badge tone="green">{t("В игре")}</Badge>}
                     </div>
                   </div>
                   <IconButton
                     icon="settings"
-                    title="Настройки сборки"
+                    title={t("Настройки сборки")}
                     onClick={(e) => {
                       e.stopPropagation()
                       setEditing(i.id)
@@ -96,7 +97,7 @@ export default function Instances() {
                 <div className="instance-meta">
                   <span>🕒 {timeAgo(i.lastPlayed)}</span>
                   <span>⏱ {fmtPlaytime(i.playtimeMs)}</span>
-                  <span>🧠 {i.memoryMb ?? state.settings.memoryMb} МБ</span>
+                  <span>🧠 {i.memoryMb ?? state.settings.memoryMb} {t("МБ")}</span>
                   {i.modpack && <span>📦 {i.modpack.name}</span>}
                 </div>
 
@@ -111,7 +112,7 @@ export default function Instances() {
                         stop(i.id)
                       }}
                     >
-                      Остановить
+                      {t("Остановить")}
                     </Button>
                   ) : (
                     <Button
@@ -125,12 +126,12 @@ export default function Instances() {
                         start(i.id)
                       }}
                     >
-                      {isLaunching ? 'Запуск…' : 'Играть'}
+                      {isLaunching ? t('Запуск…') : t('Играть')}
                     </Button>
                   )}
                   <IconButton
                     icon="folder"
-                    title="Открыть папку"
+                    title={t("Открыть папку")}
                     onClick={(e) => {
                       e.stopPropagation()
                       api.app.openPath('instance', i.id)
@@ -138,7 +139,7 @@ export default function Instances() {
                   />
                   <IconButton
                     icon="shield"
-                    title="Проверить моды"
+                    title={t("Проверить моды")}
                     onClick={(e) => {
                       e.stopPropagation()
                       void check(i.id)
@@ -146,7 +147,7 @@ export default function Instances() {
                   />
                   <IconButton
                     icon="terminal"
-                    title="Консоль"
+                    title={t("Консоль")}
                     onClick={(e) => {
                       e.stopPropagation()
                       openConsole(i.id)
@@ -154,7 +155,7 @@ export default function Instances() {
                   />
                   <IconButton
                     icon="puzzle"
-                    title="Моды"
+                    title={t("Моды")}
                     onClick={(e) => {
                       e.stopPropagation()
                       selectInstance(i.id)

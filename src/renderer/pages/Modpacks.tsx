@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MrSearchHit } from '../../shared/types'
 import { api, errText, fmtNumber } from '../api'
@@ -80,7 +81,7 @@ export default function Modpacks() {
       const instance = 'instance' in result ? result.instance : result
       await refresh()
       selectInstance(instance.id)
-      toast(`Сборка «${instance.name}» установлена`, 'ok')
+      toast(tf`Сборка «${instance.name}» установлена`, 'ok')
       go('instances')
     } catch (e) {
       toast(errText(e), 'err')
@@ -103,7 +104,7 @@ export default function Modpacks() {
     try {
       await api.instances.remove(instanceId)
       await refresh()
-      toast(`Сборка «${name}» удалена`, 'ok')
+      toast(tf`Сборка «${name}» удалена`, 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -112,14 +113,14 @@ export default function Modpacks() {
   }
 
   const importFile = async () => {
-    const file = await api.app.pickFile([{ name: 'Сборки Modrinth', extensions: ['mrpack'] }])
+    const file = await api.app.pickFile([{ name: t('Сборки Modrinth'), extensions: ['mrpack'] }])
     if (!file) return
     setImporting(true)
     try {
       const result = await api.modpacks.installFile(file)
       await refresh()
       selectInstance(result.instance.id)
-      toast(`Сборка «${result.instance.name}» импортирована`, 'ok')
+      toast(tf`Сборка «${result.instance.name}» импортирована`, 'ok')
       go('instances')
     } catch (e) {
       toast(errText(e), 'err')
@@ -131,11 +132,11 @@ export default function Modpacks() {
   return (
     <div>
       <PageHeader
-        title="Сборки Modrinth"
-        subtitle="Готовые модпаки: скачиваются целиком и появляются как отдельная сборка"
+        title={t("Сборки Modrinth")}
+        subtitle={t("Готовые модпаки: скачиваются целиком и появляются как отдельная сборка")}
         actions={
           <Button variant="soft" icon="download" loading={importing} onClick={importFile}>
-            Импорт .mrpack
+            {t("Импорт .mrpack")}
           </Button>
         }
       />
@@ -143,14 +144,13 @@ export default function Modpacks() {
       <div className="info-banner" style={{ marginBottom: 16 }}>
         <Icon name="package" size={17} />
         <div className="grow">
-          Сборка устанавливается со всеми модами и настройками. Поддерживаются Fabric, Forge,
-          NeoForge, Quilt и Vanilla.
+          {t("Сборка устанавливается со всеми модами и настройками. Поддерживаются Fabric, Forge,\n          NeoForge, Quilt и Vanilla.")}
         </div>
-        <span className="banner-hint">Перетащите .mrpack в окно</span>
+        <span className="banner-hint">{t("Перетащите .mrpack в окно")}</span>
       </div>
 
       <div className="project-toolbar">
-        <SearchInput value={query} onChange={setQuery} placeholder="Найти сборку: Better MC, Cobblemon…" />
+        <SearchInput value={query} onChange={setQuery} placeholder={t("Найти сборку: Better MC, Cobblemon…")} />
         <div style={{ width: 160 }}>
           <Select
             value={source}
@@ -165,9 +165,9 @@ export default function Modpacks() {
         </div>
         <div style={{ width: 180 }}>
           <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-            <option value="downloads">По популярности</option>
-            <option value="newest">Новые</option>
-            <option value="updated">Обновлённые</option>
+            <option value="downloads">{t("По популярности")}</option>
+            <option value="newest">{t("Новые")}</option>
+            <option value="updated">{t("Обновлённые")}</option>
           </Select>
         </div>
         <div style={{ width: 180 }}>
@@ -175,23 +175,23 @@ export default function Modpacks() {
             value={loader}
             onChange={(e) => setLoader(e.target.value as '' | 'fabric' | 'forge' | 'neoforge' | 'quilt')}
           >
-            <option value="">Все загрузчики</option>
+            <option value="">{t("Все загрузчики")}</option>
             <option value="fabric">Fabric</option>
             <option value="forge">Forge</option>
             <option value="neoforge">NeoForge</option>
             <option value="quilt">Quilt</option>
           </Select>
         </div>
-        <span className="tiny">{total > 0 ? `${fmtNumber(total)} сборок` : ''}</span>
+        <span className="tiny">{total > 0 ? tf`${fmtNumber(total)} сборок` : ''}</span>
       </div>
 
       {loading && hits.length === 0 ? (
-        <SpinnerBlock text="Поиск сборок в Modrinth…" />
+        <SpinnerBlock text={t("Поиск сборок в Modrinth…")} />
       ) : hits.length === 0 ? (
         <EmptyState
           icon="package"
-          title="Сборки не найдены"
-          text="Попробуйте изменить запрос или выбрать другой загрузчик."
+          title={t("Сборки не найдены")}
+          text={t("Попробуйте изменить запрос или выбрать другой загрузчик.")}
         />
       ) : (
         <>
@@ -209,7 +209,7 @@ export default function Modpacks() {
                       <div className="project-title" style={{ fontSize: 15 }}>
                         {hit.title}
                       </div>
-                      <div className="project-author">от {hit.author}</div>
+                      <div className="project-author">{t("от")} {hit.author}</div>
                       <div className="row" style={{ gap: 5, marginTop: 7, flexWrap: 'wrap' }}>
                         {(hit.display_categories ?? hit.categories).slice(0, 3).map((c) => (
                           <Badge key={c}>{c}</Badge>
@@ -226,17 +226,17 @@ export default function Modpacks() {
                     </span>
                     {local ? (
                       <>
-                        <Badge tone="green">Скачано</Badge>
+                        <Badge tone="green">{t("Скачано")}</Badge>
                         <div className="project-actions">
                           <Button size="sm" variant="soft" icon="arrowRight" onClick={() => open(local.id)}>
-                            Открыть
+                            {t("Открыть")}
                           </Button>
                           <ConfirmButton
                             size="sm"
-                            confirmText="Удалить?"
+                            confirmText={t("Удалить?")}
                             onConfirm={() => void remove(hit, local.id, local.name)}
                           >
-                            Удалить
+                            {t("Удалить")}
                           </ConfirmButton>
                         </div>
                       </>
@@ -248,7 +248,7 @@ export default function Modpacks() {
                         loading={installing === hit.project_id}
                         onClick={() => install(hit)}
                       >
-                        Установить
+                        {t("Установить")}
                       </Button>
                     )}
                   </div>
@@ -259,7 +259,7 @@ export default function Modpacks() {
           {hits.length < total && (
             <div className="load-more">
               <Button variant="soft" loading={loading} onClick={() => load(hits.length, false)}>
-                Показать ещё
+                {t("Показать ещё")}
               </Button>
             </div>
           )}

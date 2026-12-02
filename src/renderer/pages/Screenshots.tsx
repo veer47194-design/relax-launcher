@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import type { ScreenshotInfo } from '../../shared/types'
 import { api, errText, fmtBytes } from '../api'
@@ -94,7 +95,7 @@ export default function Screenshots() {
     if (!instance) return
     try {
       await api.screenshots.remove(instance.id, item.file)
-      toast('Скриншот удалён', 'ok')
+      toast(t('Скриншот удалён'), 'ok')
       const next = items.filter((x) => x.file !== item.file)
       setItems(next)
       if (activeFile === item.file) {
@@ -112,7 +113,7 @@ export default function Screenshots() {
     try {
       await api.screenshots.open(instance.id, item.file)
     } catch (e) {
-      toast(`Не удалось открыть файл: ${errText(e)}`, 'err')
+      toast(tf`Не удалось открыть файл: ${errText(e)}`, 'err')
       void load(true)
     }
   }
@@ -124,14 +125,14 @@ export default function Screenshots() {
   if (!instance) {
     return (
       <div>
-        <PageHeader title="Скриншоты" subtitle="Снимки из игры по каждой сборке" />
+        <PageHeader title={t("Скриншоты")} subtitle={t("Снимки из игры по каждой сборке")} />
         <EmptyState
           icon="camera"
-          title="Сначала создайте сборку"
-          text="Скриншоты хранятся внутри папки сборки — выберите её, чтобы увидеть снимки."
+          title={t("Сначала создайте сборку")}
+          text={t("Скриншоты хранятся внутри папки сборки — выберите её, чтобы увидеть снимки.")}
           action={
             <Button variant="primary" icon="layers" onClick={() => go('instances')}>
-              К сборкам
+              {t("К сборкам")}
             </Button>
           }
         />
@@ -142,38 +143,38 @@ export default function Screenshots() {
   return (
     <div>
       <PageHeader
-        title="Скриншоты"
+        title={t("Скриншоты")}
         subtitle={`${instance.name} · Minecraft ${instance.mcVersion}`}
         actions={
           <div className="row">
             <Button variant="ghost" icon="folder" onClick={showFolder}>
-              Папка
+              {t("Папка")}
             </Button>
             <Button variant="soft" icon="refresh" loading={loading} onClick={() => void load()}>
-              Обновить
+              {t("Обновить")}
             </Button>
           </div>
         }
       />
 
       {loading && items.length === 0 ? (
-        <SpinnerBlock text="Чтение папки screenshots…" />
+        <SpinnerBlock text={t("Чтение папки screenshots…")} />
       ) : items.length === 0 ? (
         <EmptyState
           icon="camera"
-          title="Скриншотов пока нет"
-          text="Нажмите F2 в игре — снимок появится здесь автоматически."
+          title={t("Скриншотов пока нет")}
+          text={t("Нажмите F2 в игре — снимок появится здесь автоматически.")}
           action={
             <Button variant="ghost" icon="folder" onClick={showFolder}>
-              Открыть папку
+              {t("Открыть папку")}
             </Button>
           }
         />
       ) : (
         <>
           <div className="shot-toolbar">
-            <span className="tiny">{items.length} снимков · обновляется автоматически</span>
-            <span className="tiny">Клик — открыть на весь экран</span>
+            <span className="tiny">{items.length} {t("снимков · обновляется автоматически")}</span>
+            <span className="tiny">{t("Клик — открыть на весь экран")}</span>
           </div>
           <div className="shot-grid">
             {items.map((item, index) => (
@@ -211,7 +212,7 @@ export default function Screenshots() {
       <Modal
         open={!!current}
         onClose={() => setActiveFile(null)}
-        title={current?.file ?? 'Скриншот'}
+        title={current?.file ?? t('Скриншот')}
         subtitle={current ? `${shotDate(current.modified)} · ${fmtBytes(current.size)}` : undefined}
         width={1080}
         footer={
@@ -224,7 +225,7 @@ export default function Screenshots() {
                   disabled={activeIndex <= 0}
                   onClick={() => step(-1)}
                 >
-                  Предыдущий
+                  {t("Предыдущий")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -232,16 +233,16 @@ export default function Screenshots() {
                   disabled={activeIndex < 0 || activeIndex >= items.length - 1}
                   onClick={() => step(1)}
                 >
-                  Следующий
+                  {t("Следующий")}
                 </Button>
               </div>
               <Button variant="ghost" icon="folder" onClick={showFolder}>
-                В папке
+                {t("В папке")}
               </Button>
               <Button variant="ghost" icon="external" onClick={() => void openFile(current)}>
-                Открыть
+                {t("Открыть")}
               </Button>
-              <ConfirmButton onConfirm={() => void remove(current)}>Удалить</ConfirmButton>
+              <ConfirmButton onConfirm={() => void remove(current)}>{t("Удалить")}</ConfirmButton>
             </>
           ) : null
         }
@@ -251,7 +252,7 @@ export default function Screenshots() {
             {failed.has(current.file) ? (
               <span className="shot-fallback">
                 <Icon name="camera" size={34} />
-                <span>Не удалось прочитать изображение</span>
+                <span>{t("Не удалось прочитать изображение")}</span>
               </span>
             ) : (
               <img

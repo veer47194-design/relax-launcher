@@ -1,3 +1,4 @@
+import { t, tf } from './i18n'
 import type { VersionManifest } from '../shared/types'
 
 export const api = window.relax
@@ -15,38 +16,38 @@ export function errText(error: unknown): string {
 }
 
 export function fmtBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 Б'
-  const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ']
+  if (!Number.isFinite(bytes) || bytes <= 0) return t('0 Б')
+  const units = [t('Б'), t('КБ'), t('МБ'), t('ГБ'), t('ТБ')]
   const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
   return `${(bytes / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${units[i]}`
 }
 
 export function fmtNumber(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} млн`
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)} тыс`
+  if (n >= 1_000_000) return tf`${(n / 1_000_000).toFixed(1)} млн`
+  if (n >= 1_000) return tf`${(n / 1_000).toFixed(1)} тыс`
   return String(n)
 }
 
 export function timeAgo(ts?: number): string {
-  if (!ts) return 'ещё не запускалась'
+  if (!ts) return t('ещё не запускалась')
   const diff = Date.now() - ts
   const min = Math.round(diff / 60000)
-  if (min < 1) return 'только что'
-  if (min < 60) return `${min} мин назад`
+  if (min < 1) return t('только что')
+  if (min < 60) return tf`${min} мин назад`
   const hours = Math.round(min / 60)
-  if (hours < 24) return `${hours} ч назад`
+  if (hours < 24) return tf`${hours} ч назад`
   const days = Math.round(hours / 24)
-  if (days < 30) return `${days} дн назад`
+  if (days < 30) return tf`${days} дн назад`
   return new Date(ts).toLocaleDateString('ru-RU')
 }
 
 export function fmtPlaytime(ms: number): string {
-  if (!ms || ms < 60000) return '0 мин'
+  if (!ms || ms < 60000) return t('0 мин')
   const minutes = Math.round(ms / 60000)
-  if (minutes < 60) return `${minutes} мин`
+  if (minutes < 60) return tf`${minutes} мин`
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  return rest ? `${hours} ч ${rest} мин` : `${hours} ч`
+  return rest ? tf`${hours} ч ${rest} мин` : tf`${hours} ч`
 }
 
 export function fmtDate(iso: string): string {

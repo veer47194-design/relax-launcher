@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { GcPreset, Instance } from '../../shared/types'
 import { api, errText, fmtBytes, loaderLabel } from '../api'
@@ -62,7 +63,7 @@ export function InstanceSettingsModal({
         javaPath: javaPath.trim() || null,
       })
       await refresh()
-      toast('Настройки сборки сохранены', 'ok')
+      toast(t('Настройки сборки сохранены'), 'ok')
       onClose()
     } catch (e) {
       toast(errText(e), 'err')
@@ -75,7 +76,7 @@ export function InstanceSettingsModal({
     try {
       await api.instances.remove(instance.id)
       await refresh()
-      toast('Сборка удалена', 'ok')
+      toast(t('Сборка удалена'), 'ok')
       onClose()
       go('instances')
     } catch (e) {
@@ -87,7 +88,7 @@ export function InstanceSettingsModal({
     try {
       await api.instances.duplicate(instance.id)
       await refresh()
-      toast('Создана копия сборки', 'ok')
+      toast(t('Создана копия сборки'), 'ok')
       onClose()
     } catch (e) {
       toast(errText(e), 'err')
@@ -105,7 +106,7 @@ export function InstanceSettingsModal({
       const result = await api.instances.export(instance.id, { includeSaves, format: exportFormat })
       if (result.cancelled) return
       toast(
-        `Экспортировано ${result.files ?? 0} файлов · ${fmtBytes(result.bytes ?? 0)}`,
+        tf`Экспортировано ${result.files ?? 0} файлов · ${fmtBytes(result.bytes ?? 0)}`,
         'ok',
       )
     } catch (e) {
@@ -125,21 +126,21 @@ export function InstanceSettingsModal({
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Отмена
+            {t("Отмена")}
           </Button>
           <Button variant="primary" icon="check" loading={saving} onClick={save}>
-            Сохранить
+            {t("Сохранить")}
           </Button>
         </>
       }
     >
-      <Field label="Название">
+      <Field label={t("Название")}>
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       </Field>
 
       <div className="field">
         <div className="field-label">
-          <span>Иконка</span>
+          <span>{t("Иконка")}</span>
         </div>
         <div className="emoji-grid">
           {['🌿', '⚡', '🔥', '💎', '🌙', '🪐', '🍀', '🎮', '🧊', '🌊', '🦊', '🍉', '🐸', '🌵', '🍄', '⭐'].map((e) => (
@@ -150,24 +151,24 @@ export function InstanceSettingsModal({
         </div>
       </div>
 
-      <Field label="Память" hint="Для тяжёлых сборок с модами рекомендуется 6–8 ГБ">
+      <Field label={t("Память")} hint={t("Для тяжёлых сборок с модами рекомендуется 6–8 ГБ")}>
         <div className="row">
           <Slider value={memory} min={1024} max={32768} step={512} onChange={setMemory} />
-          <span className="value-pill">{memory} МБ</span>
+          <span className="value-pill">{memory} {t("МБ")}</span>
         </div>
       </Field>
 
-      <Field label="Оптимизация JVM" hint="Aikar — максимум FPS, ZGC — для Java 21+">
+      <Field label={t("Оптимизация JVM")} hint={t("Aikar — максимум FPS, ZGC — для Java 21+")}>
         <Select value={preset} onChange={(e) => setPreset(e.target.value as GcPreset | '')}>
-          <option value="">Как в настройках лаунчера</option>
-          <option value="off">Без флагов</option>
-          <option value="balanced">Сбалансированный (G1GC)</option>
-          <option value="aikar">Aikar (максимум FPS)</option>
+          <option value="">{t("Как в настройках лаунчера")}</option>
+          <option value="off">{t("Без флагов")}</option>
+          <option value="balanced">{t("Сбалансированный (G1GC)")}</option>
+          <option value="aikar">{t("Aikar (максимум FPS)")}</option>
           <option value="zgc">ZGC (Java 21+)</option>
         </Select>
       </Field>
 
-      <Field label="Размер окна" hint="Ширина × высота в пикселях">
+      <Field label={t("Размер окна")} hint={t("Ширина × высота в пикселях")}>
         <div className="row">
           <input
             className="input"
@@ -191,26 +192,26 @@ export function InstanceSettingsModal({
         </div>
       </Field>
 
-      <Field label="Полноэкранный режим" hint="Размер окна не используется, игра занимает весь экран">
+      <Field label={t("Полноэкранный режим")} hint={t("Размер окна не используется, игра занимает весь экран")}>
         <div className="row-between">
-          <span className="tiny">{fullscreen ? 'Включён' : 'Оконный режим'}</span>
+          <span className="tiny">{fullscreen ? t('Включён') : t('Оконный режим')}</span>
           <Toggle checked={fullscreen} onChange={setFullscreen} />
         </div>
       </Field>
 
-      <Field label="Java" hint="Оставьте пустым — лаунчер подберёт и скачает нужную версию сам">
+      <Field label="Java" hint={t("Оставьте пустым — лаунчер подберёт и скачает нужную версию сам")}>
         <div className="row">
           <input
             className="input"
             value={javaPath}
-            placeholder="Автоматически"
+            placeholder={t("Автоматически")}
             onChange={(e) => setJavaPath(e.target.value)}
           />
           <Button variant="soft" onClick={pickJava}>
-            Обзор
+            {t("Обзор")}
           </Button>
           {javaPath && (
-            <Button variant="ghost" icon="x" onClick={() => setJavaPath('')} title="Сбросить">
+            <Button variant="ghost" icon="x" onClick={() => setJavaPath('')} title={t("Сбросить")}>
               {''}
             </Button>
           )}
@@ -220,49 +221,49 @@ export function InstanceSettingsModal({
       {instance.modpack && (
         <div className="info-banner">
           <span>
-            Сборка Modrinth: <strong>{instance.modpack.name}</strong>
+            {t("Сборка Modrinth:")} <strong>{instance.modpack.name}</strong>
           </span>
         </div>
       )}
 
       <div className="export-block">
         <div className="export-info">
-          <strong>Экспорт сборки</strong>
+          <strong>{t("Экспорт сборки")}</strong>
           <span>
-            Моды, конфиги, ресурс-паки, шейдеры и <code>options.txt</code> в одном архиве.
-            {includeSaves ? ' Сохранения будут включены.' : ' Миры можно добавить отдельно.'}
+            {t("Моды, конфиги, ресурс-паки, шейдеры и")} <code>options.txt</code> {t("в одном архиве.")}
+            {includeSaves ? t(' Сохранения будут включены.') : t(' Миры можно добавить отдельно.')}
           </span>
         </div>
         <div className="export-actions">
           <label className="export-check">
             <Toggle checked={includeSaves} onChange={setIncludeSaves} />
-            <span>С сохранениями</span>
+            <span>{t("С сохранениями")}</span>
           </label>
           <Select
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as 'zip' | 'mrpack')}
           >
-            <option value="zip">Свой .zip</option>
+            <option value="zip">{t("Свой .zip")}</option>
             <option value="mrpack">Modrinth .mrpack</option>
           </Select>
           <Button variant="soft" icon="download" loading={exporting} onClick={exportZip}>
-            Экспорт .{exportFormat}
+            {t("Экспорт .")}{exportFormat}
           </Button>
         </div>
       </div>
 
       <div className="row-between">
         <div className="tiny">
-          {size != null ? `Файлы сборки: ${fmtBytes(size)}` : 'Подсчёт размера…'} · {instance.id}
+          {size != null ? tf`Файлы сборки: ${fmtBytes(size)}` : t('Подсчёт размера…')} · {instance.id}
         </div>
         <div className="row">
           <Button variant="ghost" icon="folder" onClick={() => api.app.openPath('instance', instance.id)}>
-            Папка
+            {t("Папка")}
           </Button>
           <Button variant="ghost" icon="copy" onClick={duplicate}>
-            Дублировать
+            {t("Дублировать")}
           </Button>
-          <ConfirmButton onConfirm={remove}>Удалить</ConfirmButton>
+          <ConfirmButton onConfirm={remove}>{t("Удалить")}</ConfirmButton>
         </div>
       </div>
     </Modal>

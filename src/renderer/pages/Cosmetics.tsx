@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Cosmetic } from '../../shared/types'
 import { api, errText, cx } from '../api'
@@ -13,10 +14,10 @@ import {
 } from '../ui'
 
 const KIND_LABEL: Record<Cosmetic['kind'], string> = {
-  weapon: 'Оружие',
-  wings: 'Крылья',
-  hat: 'Шляпки',
-  cape: 'Плащи',
+  weapon: t('Оружие'),
+  wings: t('Крылья'),
+  hat: t('Шляпки'),
+  cape: t('Плащи'),
 }
 
 export default function Cosmetics() {
@@ -55,7 +56,7 @@ export default function Cosmetics() {
     try {
       await api.cosmetics.apply(instance.id, id)
       setCurrent(id)
-      toast(`«${title}» надето · перезапустите игру, чтобы увидеть`, 'ok')
+      toast(tf`«${title}» надето · перезапустите игру, чтобы увидеть`, 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -69,7 +70,7 @@ export default function Cosmetics() {
     try {
       await api.cosmetics.clear(instance.id)
       setCurrent(null)
-      toast('Косметика снята — перезапустите игру', 'ok')
+      toast(t('Косметика снята — перезапустите игру'), 'ok')
     } catch (e) {
       toast(errText(e), 'err')
     } finally {
@@ -81,16 +82,16 @@ export default function Cosmetics() {
     return (
       <div>
         <PageHeader
-          title="Косметика"
-          subtitle="Анимированные крылья, оружие, шляпы и плащи — только для вас"
+          title={t("Косметика")}
+          subtitle={t("Анимированные крылья, оружие, шляпы и плащи — только для вас")}
         />
         <EmptyState
           icon="sparkles"
-          title="Сначала создайте сборку"
-          text="Косметика ставится отдельным ресурс-паком в конкретную сборку."
+          title={t("Сначала создайте сборку")}
+          text={t("Косметика ставится отдельным ресурс-паком в конкретную сборку.")}
           action={
             <Button variant="primary" icon="plus" onClick={() => go('instances')}>
-              Перейти к сборкам
+              {t("Перейти к сборкам")}
             </Button>
           }
         />
@@ -101,8 +102,8 @@ export default function Cosmetics() {
   return (
     <div>
       <PageHeader
-        title="Косметика"
-        subtitle={`${instance.name} · Minecraft ${instance.mcVersion} · только вы видите эффект`}
+        title={t("Косметика")}
+        subtitle={tf`${instance.name} · Minecraft ${instance.mcVersion} · только вы видите эффект`}
         actions={
           <div style={{ width: 230 }}>
             <Select value={instance.id} onChange={(e) => selectInstance(e.target.value)}>
@@ -119,19 +120,17 @@ export default function Cosmetics() {
       <div className="info-banner" style={{ marginBottom: 16 }}>
         <Icon name="sparkles" size={17} />
         <div className="grow">
-          Косметика ставится отдельным ресурс-паком только для этой сборки. Её видите только вы —
-          другие игроки видят обычные предметы и крылья. Анимация работает в игре; чтобы применить
-          выбор, перезапустите Minecraft.
+          {t("Косметика ставится отдельным ресурс-паком только для этой сборки. Её видите только вы —\n          другие игроки видят обычные предметы и крылья. Анимация работает в игре; чтобы применить\n          выбор, перезапустите Minecraft.")}
         </div>
         {current && (
           <Button size="sm" variant="ghost" loading={busy === 'clear'} onClick={clear}>
-            Снять
+            {t("Снять")}
           </Button>
         )}
       </div>
 
       {loading && items.length === 0 ? (
-        <div className="spinner-block">Загрузка косметики…</div>
+        <div className="spinner-block">{t("Загрузка косметики…")}</div>
       ) : (
         <div className="project-grid">
           {items.map((item) => {
@@ -147,8 +146,8 @@ export default function Cosmetics() {
                     <div className="row" style={{ gap: 5, marginTop: 6 }}>
                       <Badge tone="accent">{KIND_LABEL[item.kind]}</Badge>
                       <Badge tone="blue">3D</Badge>
-                      <Badge>{item.frames} кадров</Badge>
-                      {active && <Badge tone="green">Надето</Badge>}
+                      <Badge>{item.frames} {t("кадров")}</Badge>
+                      {active && <Badge tone="green">{t("Надето")}</Badge>}
                     </div>
                   </div>
                 </div>
@@ -164,7 +163,7 @@ export default function Cosmetics() {
                     loading={busy === item.id}
                     onClick={() => apply(item.id, item.title)}
                   >
-                    {active ? 'Надеть снова' : 'Надеть'}
+                    {active ? t('Надеть снова') : t('Надеть')}
                   </Button>
                 </div>
               </Card>
@@ -173,8 +172,7 @@ export default function Cosmetics() {
         </div>
       )}
       <div className="tiny" style={{ marginTop: 14 }}>
-        Ресурс-пак лежит в папке сборки resourcepacks и не заменяет ваши моды. Снятие удаляет только
-        пак Relax Launcher, остальные ресурс-паки не трогаются.
+        {t("Ресурс-пак лежит в папке сборки resourcepacks и не заменяет ваши моды. Снятие удаляет только\n        пак Relax Launcher, остальные ресурс-паки не трогаются.")}
       </div>
     </div>
   )

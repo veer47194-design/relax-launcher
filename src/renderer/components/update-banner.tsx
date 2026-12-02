@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { UpdateInfo, UpdateProgress } from '../../shared/types'
 import { api, errText } from '../api'
@@ -20,10 +21,10 @@ export function UpdateBanner() {
       setProgress(event)
       if (event.phase === 'ready') {
         setBusy(false)
-        toast(`Обновление ${event.version ?? ''} скачано`, 'ok')
+        toast(tf`Обновление ${event.version ?? ''} скачано`, 'ok')
       } else if (event.phase === 'error') {
         setBusy(false)
-        toast(event.error ?? 'Не удалось скачать обновление', 'err')
+        toast(event.error ?? t('Не удалось скачать обновление'), 'err')
       }
     })
     return off
@@ -60,7 +61,7 @@ export function UpdateBanner() {
   if (!info?.available && !ready) return null
 
   const version = info?.version ?? progress?.version ?? ''
-  const sizeMb = info?.size ? `${(info.size / 1024 / 1024).toFixed(1)} МБ` : ''
+  const sizeMb = info?.size ? tf`${(info.size / 1024 / 1024).toFixed(1)} МБ` : ''
 
   const download = async () => {
     setBusy(true)
@@ -74,7 +75,7 @@ export function UpdateBanner() {
 
   const install = async () => {
     try {
-      toast('Лаунчер закроется и запустит установщик', 'info')
+      toast(t('Лаунчер закроется и запустит установщик'), 'info')
       await api.update.install()
     } catch (e) {
       toast(errText(e), 'err')
@@ -86,7 +87,7 @@ export function UpdateBanner() {
     setBusy(true)
     try {
       await api.update.download()
-      toast('Лаунчер закроется и запустит установщик', 'info')
+      toast(t('Лаунчер закроется и запустит установщик'), 'info')
       await api.update.install()
     } catch (e) {
       setBusy(false)
@@ -101,14 +102,14 @@ export function UpdateBanner() {
           <Icon name={ready ? 'check' : 'download'} size={14} />
         </span>
         <div className="grow">
-          <strong>{ready ? 'Обновление готово' : `Доступно обновление ${version}`}</strong>
+          <strong>{ready ? t('Обновление готово') : tf`Доступно обновление ${version}`}</strong>
           <span>
             {ready
-              ? 'Перезапустите лаунчер, чтобы установить новую версию'
-              : `Сейчас установлена ${info?.current}${sizeMb ? ` · ${sizeMb}` : ''}`}
+              ? t('Перезапустите лаунчер, чтобы установить новую версию')
+              : tf`Сейчас установлена ${info?.current}${sizeMb ? ` · ${sizeMb}` : ''}`}
           </span>
         </div>
-        <button className="icon-btn" onClick={() => setDismissed(true)} aria-label="Скрыть">
+        <button className="icon-btn" onClick={() => setDismissed(true)} aria-label={t("Скрыть")}>
           <Icon name="x" size={13} />
         </button>
       </div>
@@ -117,7 +118,7 @@ export function UpdateBanner() {
         <>
           <ProgressBar value={progress.received} max={progress.total || 1} />
           <div className="update-banner-meta">
-            <span>Скачивание…</span>
+            <span>{t("Скачивание…")}</span>
             <span>{progress.percent}%</span>
           </div>
         </>
@@ -127,21 +128,21 @@ export function UpdateBanner() {
         {ready ? (
           <button className="btn btn-primary btn-sm" onClick={install}>
             <Icon name="refresh" size={13} />
-            Перезапустить и установить
+            {t("Перезапустить и установить")}
           </button>
         ) : (
           <button className="btn btn-primary btn-sm" onClick={update} disabled={busy}>
             <Icon name="refresh" size={13} />
-            {busy ? 'Скачивание…' : 'Обновить'}
+            {busy ? t('Скачивание…') : t('Обновить')}
           </button>
         )}
         {!ready && (
           <button className="btn btn-ghost btn-sm" onClick={download} disabled={busy}>
-            Только скачать
+            {t("Только скачать")}
           </button>
         )}
         <button className="btn btn-ghost btn-sm" onClick={() => api.update.openRelease()}>
-          Что нового
+          {t("Что нового")}
         </button>
       </div>
     </div>

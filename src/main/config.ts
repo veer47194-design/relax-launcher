@@ -45,6 +45,7 @@ export function defaultSettings(): Settings {
     uiDensity: 'comfortable',
     fontSize: 14,
     fontFamily: 'default',
+    language: 'ru',
     reduceMotion: false,
     autoUpdate: true,
     curseforgeKey: '',
@@ -109,6 +110,9 @@ class ConfigStore {
         : Math.min(512, settings.memoryMb)
       if (!['off', 'balanced', 'aikar', 'zgc'].includes(settings.gcPreset)) {
         settings.gcPreset = defaults.settings.gcPreset
+      }
+      if (!['ru', 'en'].includes(settings.language)) {
+        settings.language = defaults.settings.language
       }
       settings.resolution.width = Math.round(Number(settings.resolution.width))
       settings.resolution.height = Math.round(Number(settings.resolution.height))

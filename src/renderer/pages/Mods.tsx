@@ -1,3 +1,4 @@
+import { t, tf } from '../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Instance, ModInfo, MrSearchHit, OptimizeMod } from '../../shared/types'
 import type { ModsTab } from '../context'
@@ -63,7 +64,7 @@ function ModIcon({
 }
 
 export default function Mods({
-  title = 'Моды',
+  title = t('Моды'),
   initialTab,
 }: {
   title?: string
@@ -95,14 +96,14 @@ export default function Mods({
   if (!instance) {
     return (
       <div>
-        <PageHeader title={title} subtitle="Моды, ресурс-паки и шейдеры из Modrinth" />
+        <PageHeader title={title} subtitle={t("Моды, ресурс-паки и шейдеры из Modrinth")} />
         <EmptyState
           icon="puzzle"
-          title="Сначала создайте сборку"
-          text="Моды устанавливаются в конкретную сборку. Создайте сборку Fabric, Forge, NeoForge или Quilt — и каталог Modrinth станет доступен."
+          title={t("Сначала создайте сборку")}
+          text={t("Моды устанавливаются в конкретную сборку. Создайте сборку Fabric, Forge, NeoForge или Quilt — и каталог Modrinth станет доступен.")}
           action={
             <Button variant="primary" icon="plus" onClick={() => go('instances')}>
-              Перейти к сборкам
+              {t("Перейти к сборкам")}
             </Button>
           }
         />
@@ -115,7 +116,7 @@ export default function Mods({
   const assetPage = initialTab === 'resourcepacks' || initialTab === 'shaders' ? initialTab : null
   const folderKind = assetPage === 'resourcepacks' ? 'resourcepacks' : assetPage === 'shaders' ? 'shaderpacks' : 'mods'
   const folderLabel =
-    folderKind === 'resourcepacks' ? 'Папка ресурс-паков' : folderKind === 'shaderpacks' ? 'Папка шейдеров' : 'Папка модов'
+    folderKind === 'resourcepacks' ? t('Папка ресурс-паков') : folderKind === 'shaderpacks' ? t('Папка шейдеров') : t('Папка модов')
 
   return (
     <div>
@@ -150,9 +151,9 @@ export default function Mods({
             value={modsTab}
             onChange={setModsTab}
             items={[
-              { value: 'catalog', label: 'Каталог', icon: 'search' },
-              { value: 'installed', label: 'Установленные', icon: 'puzzle', badge: installed.length },
-              { value: 'optimize', label: 'Оптимизация', icon: 'sparkles' },
+              { value: 'catalog', label: t('Каталог'), icon: 'search' },
+              { value: 'installed', label: t('Установленные'), icon: 'puzzle', badge: installed.length },
+              { value: 'optimize', label: t('Оптимизация'), icon: 'sparkles' },
             ]}
           />
         </div>
@@ -162,11 +163,10 @@ export default function Mods({
         <div className="info-banner warn" style={{ marginBottom: 16 }}>
           <Icon name="alert" size={17} />
           <div className="grow">
-            В сборке Vanilla нельзя использовать моды. Создайте сборку с Fabric, Forge, NeoForge или Quilt —
-            моды станут доступны.
+            {t("В сборке Vanilla нельзя использовать моды. Создайте сборку с Fabric, Forge, NeoForge или Quilt —\n            моды станут доступны.")}
           </div>
           <Button size="sm" variant="soft" onClick={() => go('instances')}>
-            К сборкам
+            {t("К сборкам")}
           </Button>
         </div>
       )}
@@ -280,7 +280,7 @@ function CatalogTab({
     try {
       if (source === 'curseforge') await api.curseforge.installMod(instance.id, hit.project_id)
       else await api.mods.install(instance.id, hit.project_id)
-      toast(`«${hit.title}» установлен`, 'ok')
+      toast(tf`«${hit.title}» установлен`, 'ok')
       onChanged()
     } catch (e) {
       toast(errText(e), 'err')
@@ -294,7 +294,7 @@ function CatalogTab({
     setRemoving(hit.project_id)
     try {
       await api.mods.remove(instance.id, mod.file)
-      toast(`«${hit.title}» удалён`, 'ok')
+      toast(tf`«${hit.title}» удалён`, 'ok')
       onChanged()
     } catch (e) {
       toast(errText(e), 'err')
@@ -306,7 +306,7 @@ function CatalogTab({
   return (
     <div>
       <div className="project-toolbar">
-        <SearchInput value={query} onChange={setQuery} placeholder="Название мода, например Sodium" />
+        <SearchInput value={query} onChange={setQuery} placeholder={t("Название мода, например Sodium")} />
         <div style={{ width: 160 }}>
           <Select
             value={source}
@@ -321,25 +321,25 @@ function CatalogTab({
         </div>
         <div style={{ width: 180 }}>
           <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-            <option value="downloads">По популярности</option>
-            <option value="newest">Новые</option>
-            <option value="updated">Обновлённые</option>
+            <option value="downloads">{t("По популярности")}</option>
+            <option value="newest">{t("Новые")}</option>
+            <option value="updated">{t("Обновлённые")}</option>
           </Select>
         </div>
         <span className="tiny">
           {total > 0
-            ? `${fmtNumber(total)} модов для ${instance.mcVersion}`
+            ? tf`${fmtNumber(total)} модов для ${instance.mcVersion}`
             : `Minecraft ${instance.mcVersion} · ${loaderLabel(instance.loader)}`}
         </span>
       </div>
 
       {loading && hits.length === 0 ? (
-        <SpinnerBlock text="Поиск в Modrinth…" />
+        <SpinnerBlock text={t("Поиск в Modrinth…")} />
       ) : hits.length === 0 ? (
         <EmptyState
           icon="search"
-          title="Ничего не найдено"
-          text="Попробуйте другой запрос или проверьте версию Minecraft в сборке."
+          title={t("Ничего не найдено")}
+          text={t("Попробуйте другой запрос или проверьте версию Minecraft в сборке.")}
         />
       ) : (
         <>
@@ -355,7 +355,7 @@ function CatalogTab({
                     <RemoteIcon src={hit.icon_url} fallback={hit.title} size={46} />
                     <div className="grow">
                       <div className="project-title">{hit.title}</div>
-                      <div className="project-author">от {hit.author}</div>
+                      <div className="project-author">{t("от")} {hit.author}</div>
                     </div>
                   </div>
                   <div className="project-desc">{hit.description}</div>
@@ -368,14 +368,14 @@ function CatalogTab({
                     ))}
                     {local ? (
                       <>
-                        <Badge tone="green">Скачано</Badge>
+                        <Badge tone="green">{t("Скачано")}</Badge>
                         <div className="project-actions">
                           <ConfirmButton
                             size="sm"
-                            confirmText="Удалить?"
+                            confirmText={t("Удалить?")}
                             onConfirm={() => void remove(hit, local)}
                           >
-                            Удалить
+                            {t("Удалить")}
                           </ConfirmButton>
                         </div>
                       </>
@@ -388,7 +388,7 @@ function CatalogTab({
                         loading={installing === hit.project_id}
                         onClick={() => install(hit)}
                       >
-                        Установить
+                        {t("Установить")}
                       </Button>
                     )}
                   </div>
@@ -399,7 +399,7 @@ function CatalogTab({
           {hits.length < total && (
             <div className="load-more">
               <Button variant="soft" loading={loading} onClick={() => load(hits.length, false)}>
-                Показать ещё
+                {t("Показать ещё")}
               </Button>
             </div>
           )}
@@ -438,25 +438,25 @@ function InstalledTab({
   const remove = async (mod: ModInfo) => {
     try {
       await api.mods.remove(instance.id, mod.file)
-      toast(`«${mod.name}» удалён`, 'ok')
+      toast(tf`«${mod.name}» удалён`, 'ok')
       reload()
     } catch (e) {
       toast(errText(e), 'err')
     }
   }
 
-  if (loading && mods.length === 0) return <SpinnerBlock text="Чтение папки модов…" />
+  if (loading && mods.length === 0) return <SpinnerBlock text={t("Чтение папки модов…")} />
 
   if (mods.length === 0) {
     return (
       <EmptyState
         icon="puzzle"
-        title="В этой сборке пока нет модов"
-        text="Откройте каталог Modrinth или установите готовый набор оптимизации в один клик."
+        title={t("В этой сборке пока нет модов")}
+        text={t("Откройте каталог Modrinth или установите готовый набор оптимизации в один клик.")}
         action={
           <div className="row">
             <Button variant="primary" icon="search" onClick={onBrowse}>
-              Открыть каталог
+              {t("Открыть каталог")}
             </Button>
           </div>
         }
@@ -470,14 +470,14 @@ function InstalledTab({
     <div>
       <div className="row-between" style={{ marginBottom: 12 }}>
         <span className="tiny">
-          {mods.length} файлов · включено {enabledCount}
+          {mods.length} {t("файлов · включено")} {enabledCount}
         </span>
         <div className="row">
           <Button size="sm" variant="ghost" icon="folder" onClick={() => api.app.openPath('mods', instance.id)}>
-            Папка
+            {t("Папка")}
           </Button>
           <Button size="sm" variant="ghost" icon="refresh" onClick={reload}>
-            Обновить
+            {t("Обновить")}
           </Button>
         </div>
       </div>
@@ -489,15 +489,15 @@ function InstalledTab({
               <div className="mod-name">
                 {mod.name}
                 {mod.version && <span className="tiny">{mod.version}</span>}
-                {!mod.enabled && <Badge tone="neutral">Отключён</Badge>}
+                {!mod.enabled && <Badge tone="neutral">{t("Отключён")}</Badge>}
               </div>
               <div className="mod-file">
                 {mod.file} · {fmtBytes(mod.size)}
               </div>
             </div>
             <Toggle checked={mod.enabled} onChange={(value) => toggle(mod, value)} />
-            <ConfirmButton size="sm" onConfirm={() => remove(mod)} confirmText="Удалить?">
-              Удалить
+            <ConfirmButton size="sm" onConfirm={() => remove(mod)} confirmText={t("Удалить?")}>
+              {t("Удалить")}
             </ConfirmButton>
           </div>
         ))}
@@ -553,8 +553,8 @@ function OptimizeTab({
     setApplying(true)
     try {
       const result = await api.mods.optimizeApply(instance.id, [...selected])
-      const skipped = result.skipped.length ? ` · пропущено: ${result.skipped.length}` : ''
-      toast(`Готово! Установлено модов: ${result.installed.length}${skipped}`, 'ok')
+      const skipped = result.skipped.length ? tf` · пропущено: ${result.skipped.length}` : ''
+      toast(tf`Готово! Установлено модов: ${result.installed.length}${skipped}`, 'ok')
       onInstalled()
     } catch (e) {
       toast(errText(e), 'err')
@@ -567,8 +567,8 @@ function OptimizeTab({
     return (
       <EmptyState
         icon="sparkles"
-        title="Оптимизация доступна для Fabric"
-        text="Создайте сборку с загрузчиком Fabric, и лаунчер установит Sodium, Lithium и другие оптимизации автоматически."
+        title={t("Оптимизация доступна для Fabric")}
+        text={t("Создайте сборку с загрузчиком Fabric, и лаунчер установит Sodium, Lithium и другие оптимизации автоматически.")}
       />
     )
   }
@@ -590,8 +590,7 @@ function OptimizeTab({
               <h2 style={{ fontSize: 20, letterSpacing: '-0.02em' }}>FPS Boost</h2>
             </div>
             <p className="muted" style={{ marginTop: 7, maxWidth: 640 }}>
-              Проверенный набор оптимизационных модов для Fabric. Ставится в один клик, не меняет
-              геймплей и легко отключается. Для слабых ПК прирост может достигать 2–3 раз.
+              {t("Проверенный набор оптимизационных модов для Fabric. Ставится в один клик, не меняет\n              геймплей и легко отключается. Для слабых ПК прирост может достигать 2–3 раз.")}
             </p>
           </div>
           <Button
@@ -601,23 +600,23 @@ function OptimizeTab({
             disabled={selected.size === 0 || loading}
             onClick={apply}
           >
-            Установить {selected.size}
+            {t("Установить")} {selected.size}
           </Button>
         </div>
       </Card>
 
       {loading ? (
-        <SpinnerBlock text="Подбор модов для вашей версии…" />
+        <SpinnerBlock text={t("Подбор модов для вашей версии…")} />
       ) : (
         <>
           <div className="row-between">
-            <span className="tiny">Выбрано {selected.size} из {plan.length}</span>
+            <span className="tiny">{t("Выбрано")} {selected.size} {t("из")} {plan.length}</span>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setSelected(selected.size === plan.length ? new Set() : new Set(plan.map((m) => m.slug)))}
             >
-              {selected.size === plan.length ? 'Снять все' : 'Выбрать все'}
+              {selected.size === plan.length ? t('Снять все') : t('Выбрать все')}
             </Button>
           </div>
           <div className="mod-list">
@@ -629,7 +628,7 @@ function OptimizeTab({
                 <div className="grow">
                   <div className="mod-name">
                     {mod.title}
-                    {mod.optional && <Badge tone="neutral">опционально</Badge>}
+                    {mod.optional && <Badge tone="neutral">{t("опционально")}</Badge>}
                   </div>
                   <div className="mod-file" style={{ fontFamily: 'inherit', maxWidth: 720 }}>
                     {mod.description}
@@ -640,7 +639,7 @@ function OptimizeTab({
             ))}
           </div>
           {plan.length === 0 && (
-            <div className="tiny">Для этой версии Minecraft пока нет готового набора оптимизаций.</div>
+            <div className="tiny">{t("Для этой версии Minecraft пока нет готового набора оптимизаций.")}</div>
           )}
         </>
       )}
@@ -653,7 +652,7 @@ function OptimizeTab({
 function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack' | 'shader' }) {
   const { toast } = useApp()
   const folder = kind === 'resourcepack' ? 'resourcepacks' : 'shaderpacks'
-  const label = kind === 'resourcepack' ? 'ресурс-пак' : 'шейдер'
+  const label = kind === 'resourcepack' ? t('ресурс-пак') : t('шейдер')
 
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'catalog' | 'installed'>('catalog')
@@ -708,7 +707,7 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
     setInstalling(hit.project_id)
     try {
       await api.mods.install(instance.id, hit.project_id, kind)
-      toast(`«${hit.title}» установлен`, 'ok')
+      toast(tf`«${hit.title}» установлен`, 'ok')
       await loadInstalled()
     } catch (e) {
       toast(errText(e), 'err')
@@ -729,7 +728,7 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
   const remove = async (item: ModInfo) => {
     try {
       await api.mods.remove(instance.id, item.file, kind)
-      toast(`«${item.name}» удалён`, 'ok')
+      toast(tf`«${item.name}» удалён`, 'ok')
       await loadInstalled()
     } catch (e) {
       toast(errText(e), 'err')
@@ -743,8 +742,8 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
           value={view}
           onChange={setView}
           items={[
-            { value: 'catalog', label: 'Каталог', icon: 'search' },
-            { value: 'installed', label: 'Установленные', icon: 'puzzle', badge: installed.length },
+            { value: 'catalog', label: t('Каталог'), icon: 'search' },
+            { value: 'installed', label: t('Установленные'), icon: 'puzzle', badge: installed.length },
           ]}
         />
       </div>
@@ -755,21 +754,21 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder={kind === 'resourcepack' ? 'Название ресурс-пака…' : 'Название шейдера…'}
+              placeholder={kind === 'resourcepack' ? t('Название ресурс-пака…') : t('Название шейдера…')}
             />
             <Button size="sm" variant="ghost" icon="folder" onClick={() => api.app.openPath(folder, instance.id)}>
-              Папка {folder}
+              {t("Папка")} {folder}
             </Button>
-            <span className="tiny">Каталог Modrinth · {label}ы</span>
+            <span className="tiny">{t("Каталог Modrinth ·")} {label}{t("ы")}</span>
           </div>
 
           {loading && hits.length === 0 ? (
-            <SpinnerBlock text="Поиск в Modrinth…" />
+            <SpinnerBlock text={t("Поиск в Modrinth…")} />
           ) : hits.length === 0 ? (
             <EmptyState
               icon="search"
-              title="Ничего не найдено"
-              text="Попробуйте другой запрос или проверьте версию Minecraft в сборке."
+              title={t("Ничего не найдено")}
+              text={t("Попробуйте другой запрос или проверьте версию Minecraft в сборке.")}
             />
           ) : (
             <>
@@ -785,7 +784,7 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
                         <RemoteIcon src={hit.icon_url} fallback={hit.title} size={46} />
                         <div className="grow">
                           <div className="project-title">{hit.title}</div>
-                          <div className="project-author">от {hit.author}</div>
+                          <div className="project-author">{t("от")} {hit.author}</div>
                         </div>
                       </div>
                       <div className="project-desc">{hit.description}</div>
@@ -795,14 +794,14 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
                         </span>
                         {local ? (
                           <>
-                            <Badge tone="green">Скачано</Badge>
+                            <Badge tone="green">{t("Скачано")}</Badge>
                             <div className="project-actions">
                               <ConfirmButton
                                 size="sm"
-                                confirmText="Удалить?"
+                                confirmText={t("Удалить?")}
                                 onConfirm={() => remove(local)}
                               >
-                                Удалить
+                                {t("Удалить")}
                               </ConfirmButton>
                             </div>
                           </>
@@ -814,7 +813,7 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
                             loading={installing === hit.project_id}
                             onClick={() => install(hit)}
                           >
-                            Установить
+                            {t("Установить")}
                           </Button>
                         )}
                       </div>
@@ -825,7 +824,7 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
               {hits.length > 0 && (
                 <div className="load-more">
                   <Button variant="soft" loading={loading} onClick={() => load(hits.length, false)}>
-                    Показать ещё
+                    {t("Показать ещё")}
                   </Button>
                 </div>
               )}
@@ -836,14 +835,14 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
         <>
           <div className="row-between" style={{ marginBottom: 12 }}>
             <span className="tiny">
-              {installed.length} файлов · Minecraft {instance.mcVersion}
+              {installed.length} {t("файлов · Minecraft")} {instance.mcVersion}
             </span>
             <div className="row">
               <Button size="sm" variant="ghost" icon="folder" onClick={() => api.app.openPath(folder, instance.id)}>
-                Папка
+                {t("Папка")}
               </Button>
               <Button size="sm" variant="ghost" icon="refresh" onClick={() => void loadInstalled()}>
-                Обновить
+                {t("Обновить")}
               </Button>
             </div>
           </div>
@@ -851,11 +850,11 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
           {installed.length === 0 ? (
             <EmptyState
               icon="box"
-              title={`Нет установленных ${kind === 'resourcepack' ? 'ресурс-паков' : 'шейдеров'}`}
-              text={`Откройте каталог и установите ${label} из Modrinth.`}
+              title={tf`Нет установленных ${kind === 'resourcepack' ? t('ресурс-паков') : t('шейдеров')}`}
+              text={tf`Откройте каталог и установите ${label} из Modrinth.`}
               action={
                 <Button variant="primary" icon="search" onClick={() => setView('catalog')}>
-                  Открыть каталог
+                  {t("Открыть каталог")}
                 </Button>
               }
             />
@@ -867,15 +866,15 @@ function AssetTab({ instance, kind }: { instance: Instance; kind: 'resourcepack'
                   <div className="grow">
                     <div className="mod-name">
                       {item.name}
-                      {!item.enabled && <Badge tone="neutral">Отключён</Badge>}
+                      {!item.enabled && <Badge tone="neutral">{t("Отключён")}</Badge>}
                     </div>
                     <div className="mod-file">
                       {item.file} · {fmtBytes(item.size)}
                     </div>
                   </div>
                   <Toggle checked={item.enabled} onChange={(value) => toggle(item, value)} />
-                  <ConfirmButton size="sm" confirmText="Удалить?" onConfirm={() => remove(item)}>
-                    Удалить
+                  <ConfirmButton size="sm" confirmText={t("Удалить?")} onConfirm={() => remove(item)}>
+                    {t("Удалить")}
                   </ConfirmButton>
                 </div>
               ))}
