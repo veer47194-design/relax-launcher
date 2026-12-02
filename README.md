@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.4.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-Setup-0.2.4.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.4.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-Portable-0.2.4.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.4.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-linux-0.2.4.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.4.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.4.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.4/Relax-Launcher-linux-0.2.4.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.5.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-Setup-0.2.5.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.5.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-Portable-0.2.5.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.5.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-linux-0.2.5.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.5.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.5.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-linux-0.2.5.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
