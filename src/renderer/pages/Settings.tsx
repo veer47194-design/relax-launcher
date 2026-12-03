@@ -9,6 +9,7 @@ import type {
   ThemeId,
   UiDensity,
   UiLanguage,
+  UiMode,
 } from '../../shared/types'
 import { api, errText, cx } from '../api'
 import { useApp } from '../context'
@@ -548,6 +549,31 @@ export default function Settings() {
                     onClick={() => update({ language: lang.value })}
                   >
                     {lang.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <strong>{t("Оформление интерфейса")}</strong>
+              <span>{t("Новый интерфейс с верхней панелью и плотными карточками")}</span>
+            </div>
+            <div className="settings-row-control">
+              <div className="segmented">
+                {(
+                  [
+                    { value: 'classic', label: t("Текущий") },
+                    { value: 'modern', label: t("Новый") },
+                  ] as { value: UiMode; label: string }[]
+                ).map((mode) => (
+                  <button
+                    key={mode.value}
+                    className={cx(s.uiMode === mode.value && 'active')}
+                    onClick={() => update({ uiMode: mode.value })}
+                  >
+                    {mode.label}
                   </button>
                 ))}
               </div>

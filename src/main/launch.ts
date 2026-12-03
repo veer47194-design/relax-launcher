@@ -26,6 +26,7 @@ import { ensureQuiltVersion } from './quilt'
 import { defaultFeatures, installVersion, materializeLegacyResources, rulesAllow } from './mojang'
 import { p } from './paths'
 import { preflightInstance } from './preflight'
+import { applyCustomSkin } from './skins'
 import { Progress, broadcast } from './progress'
 
 const MAX_LOG_LINES = 6000
@@ -240,6 +241,7 @@ export class Launcher {
     if (!account) throw new Error('Сначала добавьте аккаунт во вкладке «Аккаунты»')
 
     await ensureInstanceDirs(instanceId)
+    if (account.type === 'offline') await applyCustomSkin(instanceId, account)
     if (instance.loader === 'forge' || instance.loader === 'neoforge' || instance.loader === 'quilt') {
       // Чинимlegacy-паки: имена с `[1.20.1]` ломают JPMS-модули Forge.
       const renamed = await sanitizeModFileNames(instanceId)

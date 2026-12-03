@@ -46,6 +46,7 @@ export function defaultSettings(): Settings {
     fontSize: 14,
     fontFamily: 'default',
     language: 'ru',
+    uiMode: 'classic',
     reduceMotion: false,
     autoUpdate: true,
     curseforgeKey: '',
@@ -113,6 +114,9 @@ class ConfigStore {
       }
       if (!['ru', 'en'].includes(settings.language)) {
         settings.language = defaults.settings.language
+      }
+      if (!['classic', 'modern'].includes(settings.uiMode)) {
+        settings.uiMode = defaults.settings.uiMode
       }
       settings.resolution.width = Math.round(Number(settings.resolution.width))
       settings.resolution.height = Math.round(Number(settings.resolution.height))

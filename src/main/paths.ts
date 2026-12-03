@@ -27,6 +27,7 @@ export const p = {
   instances: () => path.join(root(), 'instances'),
   instance: (id: string) => path.join(root(), 'instances', id),
   instanceMods: (id: string) => path.join(root(), 'instances', id, 'mods'),
+  skins: () => path.join(root(), 'skins'),
   cache: () => path.join(root(), 'cache'),
   logs: () => path.join(root(), 'logs'),
   configFile: () => path.join(configDir(), 'config.json'),

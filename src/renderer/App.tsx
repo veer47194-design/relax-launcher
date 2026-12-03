@@ -19,36 +19,39 @@ const Screenshots = lazy(() => import('./pages/Screenshots'))
 const ConsolePage = lazy(() => import('./pages/Console'))
 const Cosmetics = lazy(() => import('./pages/Cosmetics'))
 
-const NAV: { group: string; items: { page: Page; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] }[] = [
-  {
-    group: t('Игра'),
-    items: [
-      { page: 'home', label: t('Главная'), icon: 'home' },
-      { page: 'instances', label: t('Сборки'), icon: 'layers' },
-      { page: 'versions', label: t('Версии'), icon: 'grid' },
-    ],
-  },
-  {
-    group: t('Контент'),
-    items: [
-      { page: 'mods', label: t('Моды'), icon: 'puzzle' },
-      { page: 'modpacks', label: t('Сборки Modrinth'), icon: 'package' },
-      { page: 'resourcepacks', label: t('Ресурс-паки'), icon: 'box' },
-      { page: 'shaders', label: t('Шейдеры'), icon: 'sparkles' },
-      { page: 'cosmetics', label: t('Косметика'), icon: 'sparkles' },
-    ],
-  },
-  {
-    group: t('Прочее'),
-    items: [
-      { page: 'accounts', label: t('Аккаунты'), icon: 'user' },
-      { page: 'screenshots', label: t('Скриншоты'), icon: 'camera' },
-      { page: 'downloads', label: t('Загрузки'), icon: 'download' },
-      { page: 'console', label: t('Консоль'), icon: 'terminal' },
-      { page: 'settings', label: t('Настройки'), icon: 'settings' },
-    ],
-  },
-]
+function getNav(): { group: string; items: { page: Page; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] }[] {
+  // Вызывается при каждом рендере: метки должны переводиться при смене языка.
+  return [
+    {
+      group: t('Игра'),
+      items: [
+        { page: 'home', label: t('Главная'), icon: 'home' },
+        { page: 'instances', label: t('Сборки'), icon: 'layers' },
+        { page: 'versions', label: t('Версии'), icon: 'grid' },
+      ],
+    },
+    {
+      group: t('Контент'),
+      items: [
+        { page: 'mods', label: t('Моды'), icon: 'puzzle' },
+        { page: 'modpacks', label: t('Сборки Modrinth'), icon: 'package' },
+        { page: 'resourcepacks', label: t('Ресурс-паки'), icon: 'box' },
+        { page: 'shaders', label: t('Шейдеры'), icon: 'sparkles' },
+        { page: 'cosmetics', label: t('Косметика'), icon: 'sparkles' },
+      ],
+    },
+    {
+      group: t('Прочее'),
+      items: [
+        { page: 'accounts', label: t('Аккаунты'), icon: 'user' },
+        { page: 'screenshots', label: t('Скриншоты'), icon: 'camera' },
+        { page: 'downloads', label: t('Загрузки'), icon: 'download' },
+        { page: 'console', label: t('Консоль'), icon: 'terminal' },
+        { page: 'settings', label: t('Настройки'), icon: 'settings' },
+      ],
+    },
+  ]
+}
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null)
@@ -351,7 +354,7 @@ export default function App() {
   }, [importPack])
 
   useEffect(() => {
-    const pages = NAV.flatMap((group) => group.items.map((item) => item.page))
+    const pages = getNav().flatMap((group) => group.items.map((item) => item.page))
     const onKey = (e: KeyboardEvent) => {
       if (!e.ctrlKey || e.altKey || e.shiftKey) return
       if (e.key === ',') {
@@ -448,7 +451,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className="app">
+      <div className={cx('app', state.settings.uiMode === 'modern' && 'ui-modern')}>
         {welcome && (
           <WelcomeScreen onDone={closeWelcome} reduced={!!state.settings.reduceMotion} />
         )}
@@ -462,7 +465,7 @@ export default function App() {
         )}
         <TitleBar />
         <div className="shell">
-          <Sidebar />
+          {state.settings.uiMode === 'modern' ? <TopNav /> : <Sidebar />}
           <main className="content" ref={contentRef}>
             <div className="content-inner">
               {state.warning && !warningHidden && (
@@ -602,7 +605,7 @@ function Sidebar() {
       </div>
 
       <nav className="nav">
-        {NAV.map((group) => (
+        {getNav().map((group) => (
           <div className="nav-group" key={group.group}>
             <div className="nav-label">{group.group}</div>
             {group.items.map((item) => {
@@ -667,6 +670,48 @@ function Sidebar() {
         {version && <div className="sidebar-version">Relax Launcher v{version}</div>}
       </div>
     </aside>
+  )
+}
+
+function TopNav() {
+  const { state, page, go, running, openConsole, instance } = useApp()
+  const account = state.accounts.find((a) => a.id === state.settings.activeAccountId) ?? state.accounts[0]
+  const items = getNav().flatMap((group) => group.items)
+  return (
+    <header className="topnav">
+      <button className="topnav-brand" onClick={() => go('home')}>
+        <span className="topnav-logo"><LogoMark size={20} /></span>
+        <strong>RELAX</strong>
+      </button>
+      <nav className="topnav-links">
+        {items.map((item) => (
+          <button
+            key={item.page}
+            className={cx('topnav-link', page === item.page && 'active')}
+            onClick={() => go(item.page)}
+            title={item.label}
+          >
+            <Icon name={item.icon} size={16} />
+            <span>{item.label}</span>
+            {item.page === 'instances' && state.instances.length > 0 && (
+              <span className="nav-count">{state.instances.length}</span>
+            )}
+            {item.page === 'console' && running.size > 0 && <span className="nav-live" />}
+          </button>
+        ))}
+      </nav>
+      <div className="topnav-right">
+        {running.size > 0 && (
+          <button className="topnav-play" onClick={() => openConsole([...running][0])}>
+            <span className="nav-live" /> {t('Игра запущена')}
+          </button>
+        )}
+        <button className="topnav-account" onClick={() => go('accounts')} title={account?.name ?? t('Нет аккаунта')}>
+          {account ? <Head name={account.name} size={28} /> : <Icon name="user" size={18} />}
+        </button>
+        {instance && <span className="topnav-instance">{instance.name}</span>}
+      </div>
+    </header>
   )
 }
 
