@@ -4369,3 +4369,222 @@ select:focus-visible {
   font-size: 26px;
   letter-spacing: -0.02em;
 }
+
+/* ==================== Новый интерфейс v2 ==================== */
+
+/* Иконки и аватары не должны вылезать за кнопки и карточки. */
+svg,
+button > img,
+button > svg {
+  flex-shrink: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+button > img,
+.head,
+.head img {
+  box-sizing: border-box;
+  overflow: hidden;
+  object-fit: cover;
+}
+
+.ui-modern .titlebar {
+  height: 30px;
+}
+
+.ui-modern .topnav {
+  height: 72px;
+  gap: 20px;
+  padding: 0 26px;
+  background: radial-gradient(900px 160px at 15% 0%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
+    linear-gradient(180deg, rgb(var(--accent-rgb) / 0.05), transparent), rgba(8, 11, 17, 0.94);
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.ui-modern .topnav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+}
+
+.ui-modern .topnav-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.ui-modern .topnav-brand strong {
+  font-size: 16px;
+  letter-spacing: 0.18em;
+}
+
+.ui-modern .topnav-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--line-strong);
+}
+
+.ui-modern .topnav-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.ui-modern .topnav-title span {
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ui-modern .topnav-title strong {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ui-modern .topnav-links {
+  justify-content: center;
+  gap: 8px;
+}
+
+.ui-modern .topnav-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ui-modern .topnav-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--line-strong);
+}
+
+.ui-modern .topnav-link {
+  height: 38px;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.ui-modern .topnav-link.active {
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.32), rgb(var(--accent2-rgb) / 0.14));
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(var(--accent-rgb) / 0.22);
+}
+
+.ui-modern .topnav-right {
+  gap: 8px;
+}
+
+.ui-modern .topnav-quick,
+.ui-modern .topnav-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.ui-modern .topnav-quick {
+  padding: 0 13px;
+}
+
+.ui-modern .topnav-round {
+  width: 38px;
+  padding: 0;
+}
+
+.ui-modern .topnav-quick:hover,
+.ui-modern .topnav-round:hover {
+  color: var(--text);
+  border-color: rgb(var(--accent-rgb) / 0.4);
+  background: var(--accent-soft);
+}
+
+.ui-modern .topnav-play {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.ui-modern .topnav-play .nav-live {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+}
+
+.ui-modern .topnav-account {
+  width: 40px;
+  height: 40px;
+}
+
+.ui-modern .content {
+  padding: 26px 34px 70px;
+  background-image: radial-gradient(1100px 420px at 85% -10%, rgb(var(--accent-rgb) / 0.09), transparent 70%),
+    radial-gradient(800px 360px at 5% 10%, rgb(var(--accent2-rgb) / 0.06), transparent 70%);
+  background-size: auto;
+}
+
+.ui-modern .page-header {
+  position: relative;
+  margin-bottom: 20px;
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ui-modern .page-header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 96px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+.ui-modern .page-header h1 {
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.ui-modern .card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ui-modern .card:hover {
+  border-color: rgb(var(--accent-rgb) / 0.32);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.34);
+}
+
+.ui-modern .btn,
+.ui-modern .input,
+.ui-modern .select {
+  border-radius: 10px;
+}

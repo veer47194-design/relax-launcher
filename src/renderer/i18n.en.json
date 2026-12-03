@@ -534,5 +534,7 @@
   "Текущий классический вид лаунчера": "The classic launcher look",
   "Новый интерфейс с верхней панелью и плотными карточками": "New interface with a top bar and compact cards",
   "Текущий": "Classic",
-  "Новый": "Modern"
+  "Новый": "Modern",
+  "Лаунчер": "Launcher",
+  "Быстрый поиск": "Quick search"
 }

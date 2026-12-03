@@ -676,36 +676,59 @@ function Sidebar() {
 function TopNav() {
   const { state, page, go, running, openConsole, instance } = useApp()
   const account = state.accounts.find((a) => a.id === state.settings.activeAccountId) ?? state.accounts[0]
-  const items = getNav().flatMap((group) => group.items)
+  const groups = getNav()
+  const current = groups.flatMap((g) => g.items).find((item) => item.page === page)
   return (
     <header className="topnav">
-      <button className="topnav-brand" onClick={() => go('home')}>
-        <span className="topnav-logo"><LogoMark size={20} /></span>
-        <strong>RELAX</strong>
-      </button>
+      <div className="topnav-left">
+        <button className="topnav-brand" onClick={() => go('home')} title="Relax Launcher">
+          <span className="topnav-logo"><LogoMark size={22} /></span>
+          <strong>RELAX</strong>
+        </button>
+        <span className="topnav-divider" />
+        <div className="topnav-title">
+          <span>{t('Лаунчер')}</span>
+          <strong>{current?.label ?? ''}</strong>
+        </div>
+      </div>
+
       <nav className="topnav-links">
-        {items.map((item) => (
-          <button
-            key={item.page}
-            className={cx('topnav-link', page === item.page && 'active')}
-            onClick={() => go(item.page)}
-            title={item.label}
-          >
-            <Icon name={item.icon} size={16} />
-            <span>{item.label}</span>
-            {item.page === 'instances' && state.instances.length > 0 && (
-              <span className="nav-count">{state.instances.length}</span>
-            )}
-            {item.page === 'console' && running.size > 0 && <span className="nav-live" />}
-          </button>
+        {groups.map((group, index) => (
+          <div className="topnav-group" key={group.group}>
+            {group.items.map((item) => (
+              <button
+                key={item.page}
+                className={cx('topnav-link', page === item.page && 'active')}
+                onClick={() => go(item.page)}
+                title={item.label}
+              >
+                <Icon name={item.icon} size={17} />
+                <span>{item.label}</span>
+                {item.page === 'instances' && state.instances.length > 0 && (
+                  <span className="nav-count">{state.instances.length}</span>
+                )}
+                {item.page === 'console' && running.size > 0 && <span className="nav-live" />}
+              </button>
+            ))}
+            {index < groups.length - 1 && <span className="topnav-sep" />}
+          </div>
         ))}
       </nav>
+
       <div className="topnav-right">
+        <button className="topnav-quick" onClick={() => go('mods')} title={t('Быстрый поиск')}>
+          <Icon name="search" size={17} />
+          <span>{t('Каталог')}</span>
+        </button>
         {running.size > 0 && (
-          <button className="topnav-play" onClick={() => openConsole([...running][0])}>
-            <span className="nav-live" /> {t('Игра запущена')}
+          <button className="topnav-play" onClick={() => openConsole([...running][0])} title={t('Консоль')}>
+            <span className="nav-live" />
+            <Icon name="terminal" size={16} />
           </button>
         )}
+        <button className="topnav-round" onClick={() => go('settings')} title={t('Настройки')}>
+          <Icon name="settings" size={17} />
+        </button>
         <button className="topnav-account" onClick={() => go('accounts')} title={account?.name ?? t('Нет аккаунта')}>
           {account ? <Head name={account.name} size={28} /> : <Icon name="user" size={18} />}
         </button>
