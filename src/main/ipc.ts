@@ -84,6 +84,8 @@ const SETTINGS_KEYS: (keyof Settings)[] = [
   'uiDensity',
   'fontSize',
   'fontFamily',
+  'language',
+  'uiMode',
   'reduceMotion',
   'autoUpdate',
   'curseforgeKey',

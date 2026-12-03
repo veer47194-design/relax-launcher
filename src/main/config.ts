@@ -249,6 +249,8 @@ class ConfigStore {
     const fontSize = Number(next.fontSize)
     next.fontSize = Number.isFinite(fontSize) ? Math.max(12, Math.min(18, fontSize)) : 14
     if (!['default', 'segoe', 'mono', 'serif'].includes(next.fontFamily)) next.fontFamily = 'default'
+    if (!['ru', 'en'].includes(next.language)) next.language = defaultSettings().language
+    if (!['classic', 'modern'].includes(next.uiMode)) next.uiMode = defaultSettings().uiMode
     next.reduceMotion = !!next.reduceMotion
     next.autoUpdate = next.autoUpdate !== false
     next.curseforgeKey = String(next.curseforgeKey ?? '').trim().slice(0, 200)
