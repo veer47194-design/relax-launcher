@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.5.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-Setup-0.2.5.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.5.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-Portable-0.2.5.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.5.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-linux-0.2.5.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.5.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.5.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.5/Relax-Launcher-linux-0.2.5.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.6.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-Setup-0.2.6.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.6.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-Portable-0.2.6.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.6.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-linux-0.2.6.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.6.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.6.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-linux-0.2.6.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -63,7 +63,8 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 ### Аккаунты и скины
 
-- **Офлайн-профили** с корректным UUID (`MD5("OfflinePlayer:<ник>")`).
+- **Офлайн-профили** с корректным UUID (`MD5("OfflinePlayer:<ник>")`) и своими скинами/плащами: PNG загружается в лаунчер и автоматически включается в сборку как ресурс-пак.
+
 - **Microsoft** — вход через device-code: лаунчер открывает страницу подтверждения и копирует код, пароль Microsoft не запрашивается. Полная цепочка Xbox Live → XSTS → Minecraft, проверка лицензии и автообновление токена перед запуском.
 - **Ely.by** — вход с логином/почтой и паролем, 2FA, обновление токена при каждом запуске, `authlib-injector` и реальный accessToken в игре. Пароль не сохраняется — только токен.
 - **Скин Ely.by** — превью текущей текстуры с учётом модели Classic/Slim и быстрый переход на сайт для смены. Голова из реального скина теперь показывается и в сайдбаре, и в карточке аккаунта.
@@ -71,6 +72,8 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 ### Интерфейс
 
 - **Русский и английский интерфейс** — язык выбирается в настройках и применяется без перезапуска.
+- **Два оформления** — классический сайдбар или новый интерфейс с верхней панелью навигации и плотными карточками; переключается в настройках без перезапуска.
+
 - 12 тем, 12 пресетов акцента и свой цвет с гармоничным вторым оттенком.
 - 6 фонов, свои обои с настройкой прозрачности, плотность, размер текста, 4 шрифта, режим «меньше анимаций».
 - Стартовый экран «Добро пожаловать в Relax Launcher», плавные переходы и своя иконка в панели задач.
