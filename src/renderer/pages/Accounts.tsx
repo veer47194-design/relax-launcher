@@ -80,6 +80,31 @@ export default function Accounts() {
   const [skinError, setSkinError] = useState<string | null>(null)
   const [skinNonce, setSkinNonce] = useState(0)
 
+  const skinAccount =
+    activeAccount?.type === 'offline'
+      ? activeAccount
+      : (state.accounts.find((a) => a.type === 'offline') ?? null)
+  const [customImages, setCustomImages] = useState<{ skin: string | null; cape: string | null } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    if (!skinAccount) {
+      setCustomImages(null)
+      return
+    }
+    api.accounts
+      .customSkin(skinAccount.id)
+      .then((images) => {
+        if (!cancelled) setCustomImages(images)
+      })
+      .catch(() => {
+        if (!cancelled) setCustomImages(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [skinAccount?.id, skinAccount?.skinFile, skinAccount?.capeFile])
+
   useEffect(() => {
     let cancelled = false
     if (!elyAccount) {
@@ -172,6 +197,50 @@ export default function Accounts() {
       await api.accounts.microsoftCancel()
     } catch {
       /* отмена не должна ломать интерфейс */
+    }
+  }
+
+  const uploadSkin = async (model: 'classic' | 'slim') => {
+    if (!skinAccount) return
+    try {
+      await api.accounts.setSkin(skinAccount.id, model)
+      await refresh()
+      toast(t('Скин загружен'), 'ok')
+    } catch (e) {
+      toast(errText(e), 'err')
+    }
+  }
+
+  const removeSkin = async () => {
+    if (!skinAccount) return
+    try {
+      await api.accounts.removeSkin(skinAccount.id)
+      await refresh()
+      toast(t('Скин удалён'), 'ok')
+    } catch (e) {
+      toast(errText(e), 'err')
+    }
+  }
+
+  const uploadCape = async () => {
+    if (!skinAccount) return
+    try {
+      await api.accounts.setCape(skinAccount.id)
+      await refresh()
+      toast(t('Плащ загружен'), 'ok')
+    } catch (e) {
+      toast(errText(e), 'err')
+    }
+  }
+
+  const removeCape = async () => {
+    if (!skinAccount) return
+    try {
+      await api.accounts.removeCape(skinAccount.id)
+      await refresh()
+      toast(t('Плащ удалён'), 'ok')
+    } catch (e) {
+      toast(errText(e), 'err')
     }
   }
 
@@ -331,6 +400,53 @@ export default function Accounts() {
 
             <p className="tiny skin-note">
               {t("Ely.by меняет скин только на сайте — официальный API отдаёт текстуры лишь для\n              чтения. После сохранения нажмите «Обновить»: игра подхватит скин при следующем\n              запуске.")}
+            </p>
+          </div>
+        </Card>
+      )}
+
+      {skinAccount && (
+        <Card className="skin-card" style={{ marginBottom: 18 }}>
+          <div className="skin-preview-wrap">
+            <SkinPreview url={customImages?.skin ?? null} slim={skinAccount.skinModel === 'slim'} width={150} />
+          </div>
+          <div className="skin-info grow">
+            <div className="settings-card-head">
+              <div className="settings-icon">
+                <Icon name="user" size={18} />
+              </div>
+              <div className="grow">
+                <h3 style={{ fontSize: 14.5 }}>{t('Свой скин и плащ')}</h3>
+                <p className="tiny">{tf`Офлайн-аккаунт: ${skinAccount.name}`}</p>
+              </div>
+              {skinAccount.skinModel && <Badge tone="accent">{skinAccount.skinModel === 'slim' ? t('Slim') : t('Classic')}</Badge>}
+            </div>
+            <div className="row" style={{ marginTop: 12, flexWrap: 'wrap' }}>
+              <Button size="sm" variant="primary" icon="plus" onClick={() => uploadSkin('classic')}>
+                {t('Скин Classic')}
+              </Button>
+              <Button size="sm" variant="soft" icon="plus" onClick={() => uploadSkin('slim')}>
+                {t('Скин Slim')}
+              </Button>
+              <Button size="sm" variant="ghost" icon="x" onClick={removeSkin} disabled={!customImages?.skin}>
+                {t('Убрать скин')}
+              </Button>
+              <Button size="sm" variant="soft" icon="plus" onClick={uploadCape}>
+                {t('Загрузить плащ')}
+              </Button>
+              <Button size="sm" variant="ghost" icon="x" onClick={removeCape} disabled={!customImages?.cape}>
+                {t('Убрать плащ')}
+              </Button>
+            </div>
+            {customImages?.cape && (
+              <img
+                src={customImages.cape}
+                alt={t('Плащ')}
+                style={{ marginTop: 10, width: 64, height: 32, imageRendering: 'pixelated', border: '1px solid rgba(127,127,127,.25)' }}
+              />
+            )}
+            <p className="tiny skin-note">
+              {t('Текстура хранится локально и добавляется в сборку как ресурс-пак. Плащ может требовать OptiFine.')}
             </p>
           </div>
         </Card>

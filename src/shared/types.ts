@@ -3,6 +3,7 @@ export type ContentKind = 'mod' | 'resourcepack' | 'shader'
 export type UiDensity = 'comfortable' | 'compact'
 export type FontFamily = 'default' | 'segoe' | 'mono' | 'serif'
 export type UiLanguage = 'ru' | 'en'
+export type UiMode = 'classic' | 'modern'
 export type GcPreset = 'off' | 'balanced' | 'aikar' | 'zgc'
 export type ThemeId =
   | 'relax'
@@ -50,6 +51,8 @@ export interface Settings {
   fontFamily: FontFamily
   /** Язык интерфейса лаунчера. */
   language: UiLanguage
+  /** Вариант оформления: текущий или новый интерфейс. */
+  uiMode: UiMode
   reduceMotion: boolean
   /** Автоматически проверять обновления лаунчера при запуске. */
   autoUpdate: boolean
@@ -73,6 +76,9 @@ export interface Account {
   refreshToken?: string
   tokenExpiresAt?: number
   xuid?: string
+  /** Свой скин/плащ, сохранённый в папке данных лаунчера. */
+  skinFile?: string | null
+  capeFile?: string | null
 }
 
 /** Данные device-code потока Microsoft, которые нужно показать пользователю. */
@@ -537,6 +543,11 @@ export interface RelaxApi {
     microsoftStart(): Promise<MicrosoftDeviceCode>
     microsoftPoll(): Promise<AppState>
     microsoftCancel(): Promise<void>
+    setSkin(id: string, model?: 'classic' | 'slim'): Promise<AppState>
+    removeSkin(id: string): Promise<AppState>
+    setCape(id: string): Promise<AppState>
+    removeCape(id: string): Promise<AppState>
+    customSkin(id: string): Promise<{ skin: string | null; cape: string | null }>
     remove(id: string): Promise<AppState>
     select(id: string): Promise<AppState>
     skin(name: string): Promise<SkinInfo>

@@ -49,6 +49,14 @@ import { getProject, getVersions, searchProjects } from './modrinth'
 import { installMod, listMods, optimizeApply, optimizePlan, removeMod, toggleMod } from './mods'
 import { p } from './paths'
 import { preflightInstance } from './preflight'
+import {
+  applyCustomSkin,
+  customSkinImages,
+  removeAccountCape,
+  removeAccountSkin,
+  setAccountCape,
+  setAccountSkin,
+} from './skins'
 import { Progress, broadcast } from './progress'
 import { listScreenshots, removeScreenshot, resolveScreenshot } from './screenshots'
 import { checkForUpdate, downloadUpdate, installUpdate, openReleasePage } from './update'
@@ -159,6 +167,27 @@ export function registerIpc() {
     return state
   })
   ipcMain.handle('accounts:ms-cancel', () => microsoftCancel())
+  ipcMain.handle('accounts:set-skin', async (_e, id: string, model?: 'classic' | 'slim') => {
+    const state = await setAccountSkin(String(id), model)
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('accounts:remove-skin', (_e, id: string) => {
+    const state = removeAccountSkin(String(id))
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('accounts:set-cape', async (_e, id: string) => {
+    const state = await setAccountCape(String(id))
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('accounts:remove-cape', (_e, id: string) => {
+    const state = removeAccountCape(String(id))
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('accounts:custom-skin', async (_e, id: string) => customSkinImages(String(id)))
   ipcMain.handle('accounts:remove', (_e, id: string) => {
     const state = config().removeAccount(String(id))
     broadcast('state', state)
