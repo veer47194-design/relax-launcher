@@ -5,6 +5,7 @@ import path from 'node:path'
 import type {
   ContentKind,
   CreateInstanceInput,
+  FavoriteServer,
   Instance,
   InstanceExportOptions,
   Loader,
@@ -46,9 +47,18 @@ import { latestNeoforgeLoader, neoforgeLoaders } from './neoforge'
 import { latestQuiltLoader, quiltLoaders } from './quilt'
 import { installModpack, installModpackFile } from './modpack'
 import { getProject, getVersions, searchProjects } from './modrinth'
-import { installMod, listMods, optimizeApply, optimizePlan, removeMod, toggleMod } from './mods'
+import {
+  installLocalMod,
+  installMod,
+  listMods,
+  optimizeApply,
+  optimizePlan,
+  removeMod,
+  toggleMod,
+} from './mods'
 import { p } from './paths'
 import { preflightInstance } from './preflight'
+import { pingServer } from './servers'
 import {
   applyCustomSkin,
   customSkinImages,
@@ -86,6 +96,7 @@ const SETTINGS_KEYS: (keyof Settings)[] = [
   'fontFamily',
   'language',
   'uiMode',
+  'favoriteServers',
   'reduceMotion',
   'autoUpdate',
   'curseforgeKey',
@@ -441,8 +452,8 @@ export function registerIpc() {
     if (error) throw new Error(error)
   })
 
-  ipcMain.handle('launch:start', async (_e, instanceId: string) => {
-    const result = await launcher.start(String(instanceId))
+  ipcMain.handle('launch:start', async (_e, instanceId: string, server?: string) => {
+    const result = await launcher.start(String(instanceId), server ? String(server) : undefined)
     pushState()
     return result
   })
@@ -452,6 +463,20 @@ export function registerIpc() {
   ipcMain.handle('launch:preflight', async (_e, instanceId: string) =>
     preflightInstance(config().getInstance(String(instanceId))),
   )
+
+  ipcMain.handle('servers:ping', async (_e, host: string, port?: number) =>
+    pingServer(String(host ?? ''), port === undefined ? 25565 : Number(port)),
+  )
+  ipcMain.handle('servers:add', (_e, server: FavoriteServer) => {
+    const state = config().addFavoriteServer(server)
+    broadcast('state', state)
+    return state
+  })
+  ipcMain.handle('servers:remove', (_e, index: number) => {
+    const state = config().removeFavoriteServer(Number(index))
+    broadcast('state', state)
+    return state
+  })
   ipcMain.handle('launch:running', async () => launcher.runningIds())
 
   ipcMain.handle('modrinth:search', async (_e, params: SearchParams) => {
@@ -466,6 +491,9 @@ export function registerIpc() {
   ipcMain.handle('mods:list', async (_e, instanceId: string, kind?: ContentKind) => listMods(String(instanceId), kind))
   ipcMain.handle('mods:install', async (_e, instanceId: string, projectId: string, kind?: ContentKind) =>
     installMod(String(instanceId), String(projectId), kind),
+  )
+  ipcMain.handle('mods:install-local', async (_e, instanceId: string, filePath: string) =>
+    installLocalMod(String(instanceId), String(filePath)),
   )
   ipcMain.handle('mods:remove', async (_e, instanceId: string, file: string, kind?: ContentKind) =>
     removeMod(String(instanceId), String(file), kind),

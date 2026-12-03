@@ -5,7 +5,7 @@ import { config, ensureInstanceDirs } from './config'
 import { contentProjectMap, forgetContent, rememberContent, renameContent } from './content-manifest'
 import { ensureDir, exists, safeContentFileName, safeJoin } from './fsutil'
 import { downloadFile, mapLimit } from './http'
-import { getProject, getVersions, pickFile } from './modrinth'
+import { getProject, getVersions, pickFile, searchProjects } from './modrinth'
 import { p } from './paths'
 import { Progress } from './progress'
 import { readZipFile } from './zip'
@@ -337,6 +337,91 @@ export async function installMod(
     progress.fail((e as Error).message)
     throw e
   }
+}
+
+/** Читает обязательные зависимости из вручную добавленного JAR. */
+function readLocalDependencies(jar: string): string[] {
+  const ids = new Set<string>()
+  try {
+    const fabricRaw = readZipFile(jar, 'fabric.mod.json')
+    if (fabricRaw) {
+      const meta = JSON.parse(fabricRaw.toString('utf8')) as { depends?: Record<string, unknown> }
+      for (const id of Object.keys(meta.depends ?? {})) {
+        if (id !== 'minecraft' && id !== 'fabric' && id !== 'fabricloader' && id !== 'java') ids.add(id)
+      }
+    }
+  } catch {
+    /* битый метафайл — просто нет зависимостей */
+  }
+  for (const entry of ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+    try {
+      const raw = readZipFile(jar, entry)
+      if (!raw) continue
+      const text = raw.toString('utf8')
+      for (const block of text.split(/\[\[dependencies\.[^\]]+\]\]/).slice(1)) {
+        const id = /^\s*modId\s*=\s*['"]([^'"]+)['"]/m.exec(block)?.[1]
+        const optional = /^\s*mandatory\s*=\s*false\s*$/m.test(block)
+        if (id && !optional && id !== 'minecraft' && id !== 'forge' && id !== 'neoforge') ids.add(id)
+      }
+    } catch {
+      /* то же самое */
+    }
+  }
+  return [...ids]
+}
+
+/** Ручная установка .jar: копирует файл и догружает обязательные зависимости с Modrinth. */
+export async function installLocalMod(
+  instanceId: string,
+  filePath: string,
+): Promise<{ installed: string[]; skipped: string[] }> {
+  const cfg = config()
+  const instance = cfg.getInstance(instanceId)
+  await ensureInstanceDirs(instanceId)
+  const source = path.resolve(String(filePath))
+  const stat = await fs.promises.stat(source).catch(() => null)
+  if (!stat?.isFile() || !/\.jar$/i.test(source)) throw new Error('Нужно выбрать файл .jar')
+
+  const filename = safeContentFileName(path.basename(source))
+  const dest = safeJoin(contentDir(instanceId, 'mod'), filename)
+  await fs.promises.copyFile(source, dest)
+
+  const installed = [`${filename} — добавлен вручную`]
+  const skipped: string[] = []
+  const deps = readLocalDependencies(dest)
+  if (deps.length > 0 && instance.loader !== 'vanilla') {
+    const progress = new Progress(`mod:local:${instanceId}`, 'Установка зависимостей')
+    try {
+      progress.phase('mods', deps.length)
+      const visited = new Set<string>()
+      for (const [index, id] of deps.entries()) {
+        progress.set(index, deps.length, `Зависимость ${index + 1} / ${deps.length}: ${id}`)
+        try {
+          const found = await searchProjects({
+            query: id,
+            type: 'mod',
+            gameVersion: instance.mcVersion,
+            loader: instance.loader,
+            limit: 5,
+          })
+          const hit =
+            found.hits.find((h) => h.slug.toLowerCase() === id.toLowerCase() || h.title.toLowerCase() === id.toLowerCase()) ??
+            found.hits[0]
+          if (!hit) {
+            skipped.push(`${id} — не найден на Modrinth`)
+            continue
+          }
+          await installModFile(instance, hit.project_id, progress, visited, installed, skipped)
+        } catch (e) {
+          skipped.push(`${id}: ${(e as Error).message}`)
+        }
+      }
+      progress.done(`Добавлено: ${installed.length}, пропущено: ${skipped.length}`)
+    } catch (e) {
+      progress.fail((e as Error).message)
+    }
+  }
+  return { installed, skipped }
 }
 
 /* ---------------- Оптимизация ---------------- */

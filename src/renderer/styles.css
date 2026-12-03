@@ -4916,3 +4916,42 @@ button > img,
   width: 120px;
   height: 3px;
 }
+
+/* ============================ Сервера ============================ */
+
+.server-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.server-card {
+  padding: 16px;
+}
+
+.server-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.server-top strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.server-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.server-motd {
+  margin-top: 8px;
+  color: var(--muted-2);
+  line-height: 1.4;
+  word-break: break-word;
+}

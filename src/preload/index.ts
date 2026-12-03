@@ -32,6 +32,11 @@ const api: RelaxApi = {
     microsoftStart: () => ipcRenderer.invoke('accounts:ms-start'),
     microsoftPoll: () => ipcRenderer.invoke('accounts:ms-poll'),
     microsoftCancel: () => ipcRenderer.invoke('accounts:ms-cancel'),
+    setSkin: (id, model) => ipcRenderer.invoke('accounts:set-skin', id, model),
+    removeSkin: (id) => ipcRenderer.invoke('accounts:remove-skin', id),
+    setCape: (id) => ipcRenderer.invoke('accounts:set-cape', id),
+    removeCape: (id) => ipcRenderer.invoke('accounts:remove-cape', id),
+    customSkin: (id) => ipcRenderer.invoke('accounts:custom-skin', id),
     remove: (id) => ipcRenderer.invoke('accounts:remove', id),
     select: (id) => ipcRenderer.invoke('accounts:select', id),
     skin: (name) => ipcRenderer.invoke('accounts:skin', name),
@@ -60,7 +65,7 @@ const api: RelaxApi = {
     export: (id, options) => ipcRenderer.invoke('instances:export', id, options),
   },
   launch: {
-    start: (instanceId) => ipcRenderer.invoke('launch:start', instanceId),
+    start: (instanceId, server) => ipcRenderer.invoke('launch:start', instanceId, server),
     stop: (instanceId) => ipcRenderer.invoke('launch:stop', instanceId),
     running: () => ipcRenderer.invoke('launch:running'),
     preflight: (instanceId) => ipcRenderer.invoke('launch:preflight', instanceId),
@@ -74,11 +79,17 @@ const api: RelaxApi = {
   mods: {
     list: (instanceId, kind) => ipcRenderer.invoke('mods:list', instanceId, kind),
     install: (instanceId, projectId, kind) => ipcRenderer.invoke('mods:install', instanceId, projectId, kind),
+    installLocal: (instanceId, filePath) => ipcRenderer.invoke('mods:install-local', instanceId, filePath),
     remove: (instanceId, file, kind) => ipcRenderer.invoke('mods:remove', instanceId, file, kind),
     toggle: (instanceId, file, enabled, kind) =>
       ipcRenderer.invoke('mods:toggle', instanceId, file, enabled, kind),
     optimizePlan: (instanceId) => ipcRenderer.invoke('mods:optimize-plan', instanceId),
     optimizeApply: (instanceId, slugs) => ipcRenderer.invoke('mods:optimize-apply', instanceId, slugs),
+  },
+  servers: {
+    ping: (host, port) => ipcRenderer.invoke('servers:ping', host, port),
+    add: (server) => ipcRenderer.invoke('servers:add', server),
+    remove: (index) => ipcRenderer.invoke('servers:remove', index),
   },
   downloads: {
     list: () => ipcRenderer.invoke('downloads:list'),

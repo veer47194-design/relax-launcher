@@ -118,6 +118,7 @@ export function buildLaunchPlan(
   account: { name: string; uuid: string; accessToken?: string },
   elyAgentPath?: string | null,
   userType?: string,
+  server?: string,
 ): LaunchPlan {
   const version: ResolvedVersion = installed.version
   const gameDir = p.instance(instance.id)
@@ -159,7 +160,7 @@ export function buildLaunchPlan(
     resolution_height: String(resolution.height),
     quickPlayPath: '',
     quickPlaySingleplayer: '',
-    quickPlayMultiplayer: '',
+    quickPlayMultiplayer: server ?? '',
     quickPlayRealms: '',
   }
 
@@ -233,7 +234,7 @@ export class Launcher {
     this.logs.set(instanceId, [])
   }
 
-  async start(instanceId: string): Promise<LaunchResult> {
+  async start(instanceId: string, server?: string): Promise<LaunchResult> {
     if (this.running.has(instanceId)) throw new Error('Эта сборка уже запущена')
     const cfg = config()
     const instance = cfg.getInstance(instanceId)
@@ -366,6 +367,7 @@ export class Launcher {
         account,
         elyAgentPath,
         account.type === 'microsoft' ? 'msa' : undefined,
+        server,
       )
 
       if (installed.mapToResources) {

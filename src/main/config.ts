@@ -47,6 +47,7 @@ export function defaultSettings(): Settings {
     fontFamily: 'default',
     language: 'ru',
     uiMode: 'classic',
+    favoriteServers: [],
     reduceMotion: false,
     autoUpdate: true,
     curseforgeKey: '',
@@ -118,6 +119,16 @@ class ConfigStore {
       if (!['classic', 'modern'].includes(settings.uiMode)) {
         settings.uiMode = defaults.settings.uiMode
       }
+      settings.favoriteServers = Array.isArray(raw.settings?.favoriteServers)
+        ? raw.settings.favoriteServers
+            .filter((s) => s && typeof s.host === 'string' && s.host.trim())
+            .map((s) => ({
+              name: String(s.name ?? s.host).slice(0, 60),
+              host: String(s.host).trim().slice(0, 200),
+              port: Number.isFinite(Number(s.port)) ? Math.max(1, Math.min(65535, Number(s.port))) : 25565,
+            }))
+            .slice(0, 50)
+        : []
       settings.resolution.width = Math.round(Number(settings.resolution.width))
       settings.resolution.height = Math.round(Number(settings.resolution.height))
       settings.resolution.width = Number.isFinite(settings.resolution.width)
@@ -251,6 +262,7 @@ class ConfigStore {
     if (!['default', 'segoe', 'mono', 'serif'].includes(next.fontFamily)) next.fontFamily = 'default'
     if (!['ru', 'en'].includes(next.language)) next.language = defaultSettings().language
     if (!['classic', 'modern'].includes(next.uiMode)) next.uiMode = defaultSettings().uiMode
+    next.favoriteServers = Array.isArray(next.favoriteServers) ? next.favoriteServers.slice(0, 50) : []
     next.reduceMotion = !!next.reduceMotion
     next.autoUpdate = next.autoUpdate !== false
     next.curseforgeKey = String(next.curseforgeKey ?? '').trim().slice(0, 200)
@@ -376,6 +388,30 @@ class ConfigStore {
     }
     this.data.accounts.push(account)
     this.data.settings.activeAccountId = account.id
+    this.schedule()
+    return this.state()
+  }
+
+  addFavoriteServer(server: { name: string; host: string; port: number }): AppState {
+    const host = String(server.host ?? '').trim()
+    if (!host) throw new Error('Укажите адрес сервера')
+    const port = Number.isFinite(Number(server.port)) ? Math.max(1, Math.min(65535, Number(server.port))) : 25565
+    const name = String(server.name ?? host).trim().slice(0, 60) || host
+    const list = [...this.data.settings.favoriteServers]
+    if (list.some((s) => s.host.toLowerCase() === host.toLowerCase() && s.port === port)) {
+      throw new Error('Этот сервер уже есть в избранном')
+    }
+    list.push({ name, host, port })
+    this.data.settings.favoriteServers = list.slice(0, 50)
+    this.schedule()
+    return this.state()
+  }
+
+  removeFavoriteServer(index: number): AppState {
+    const list = [...this.data.settings.favoriteServers]
+    if (index < 0 || index >= list.length) throw new Error('Сервер не найден')
+    list.splice(index, 1)
+    this.data.settings.favoriteServers = list
     this.schedule()
     return this.state()
   }

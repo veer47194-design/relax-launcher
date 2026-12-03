@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-Setup-0.2.7.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-Portable-0.2.7.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.7.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-linux-0.2.7.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.7.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.7.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-linux-0.2.7.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.8/Relax-Launcher-Setup-0.2.8.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.8.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.8/Relax-Launcher-Portable-0.2.8.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.8.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.8/Relax-Launcher-linux-0.2.8.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.8.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.8.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.8/Relax-Launcher-linux-0.2.8.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -52,6 +52,8 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 ### Контент
 
+- **Установка `.jar` с зависимостями** — свой файл копируется в сборку, а обязательные зависимости подтягиваются с Modrinth автоматически.
+- **Браузер серверов** — избранные адреса, пинг, версия и число игроков; кнопка «Подключиться» запускает игру сразу с этим адресом.
 - **Modrinth + CurseForge** — моды и сборки из двух источников: переключатель прямо в каталоге. Для CurseForge нужен свой API-ключ (настройки «CurseForge»); ключ хранится локально. CurseForge-модпаки ставятся из `.zip` с `manifest.json`, файлы докачиваются через API.
 - **«Скачано» в каталоге** — установленные моды, сборки, паки и шейдеры помечаются зелёным бейджем и удаляются прямо из карточки; для сборки рядом есть кнопка «Открыть».
 - **Установка с зависимостями** — обязательные зависимости подтягиваются рекурсивно, `.jar` можно включать и выключать одним кликом.

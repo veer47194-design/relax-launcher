@@ -18,6 +18,7 @@ const SettingsPage = lazy(() => import('./pages/Settings'))
 const Screenshots = lazy(() => import('./pages/Screenshots'))
 const ConsolePage = lazy(() => import('./pages/Console'))
 const Cosmetics = lazy(() => import('./pages/Cosmetics'))
+const Servers = lazy(() => import('./pages/Servers'))
 
 function getNav(): { group: string; items: { page: Page; label: string; icon: Parameters<typeof Icon>[0]['name'] }[] }[] {
   // Вызывается при каждом рендере: метки должны переводиться при смене языка.
@@ -28,6 +29,7 @@ function getNav(): { group: string; items: { page: Page; label: string; icon: Pa
         { page: 'home', label: t('Главная'), icon: 'home' },
         { page: 'instances', label: t('Сборки'), icon: 'layers' },
         { page: 'versions', label: t('Версии'), icon: 'grid' },
+        { page: 'servers', label: t('Сервера'), icon: 'download' },
       ],
     },
     {
@@ -213,10 +215,10 @@ export default function App() {
   }, [applyState, load, toast])
 
   const start = useCallback(
-    async (instanceId: string) => {
+    async (instanceId: string, server?: string) => {
       setLaunching(instanceId)
       try {
-        await api.launch.start(instanceId)
+        await api.launch.start(instanceId, server)
         setRunning((prev) => new Set(prev).add(instanceId))
         setSelected(instanceId)
         if (stateRef.current?.settings.showConsole) setPage('console')
@@ -473,6 +475,7 @@ export default function App() {
           {page === 'accounts' && <Accounts />}
           {page === 'screenshots' && <Screenshots />}
           {page === 'downloads' && <Downloads />}
+          {page === 'servers' && <Servers />}
           {page === 'settings' && <SettingsPage />}
           {page === 'console' && <ConsolePage />}
         </Suspense>

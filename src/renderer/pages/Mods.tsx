@@ -445,6 +445,21 @@ function InstalledTab({
     }
   }
 
+  const installLocal = async () => {
+    try {
+      const file = await api.app.pickFile([{ name: t('JAR-файл мода'), extensions: ['jar'] }])
+      if (!file) return
+      const result = await api.mods.installLocal(instance.id, file)
+      toast(
+        tf`Добавлено модов: ${result.installed.length}, пропущено: ${result.skipped.length}`,
+        result.skipped.length ? 'info' : 'ok',
+      )
+      reload()
+    } catch (e) {
+      toast(errText(e), 'err')
+    }
+  }
+
   if (loading && mods.length === 0) return <SpinnerBlock text={t("Чтение папки модов…")} />
 
   if (mods.length === 0) {
@@ -473,6 +488,9 @@ function InstalledTab({
           {mods.length} {t("файлов · включено")} {enabledCount}
         </span>
         <div className="row">
+          <Button size="sm" variant="primary" icon="plus" onClick={installLocal}>
+            {t("Установить .jar")}
+          </Button>
           <Button size="sm" variant="ghost" icon="folder" onClick={() => api.app.openPath('mods', instance.id)}>
             {t("Папка")}
           </Button>

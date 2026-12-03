@@ -13,6 +13,7 @@ export type Page =
   | 'shaders'
   | 'accounts'
   | 'downloads'
+  | 'servers'
   | 'settings'
   | 'screenshots'
   | 'console'
@@ -38,7 +39,7 @@ export interface AppCtx {
   dismissProgress: () => void
   running: Set<string>
   launching: string | null
-  start: (instanceId: string) => Promise<void>
+  start: (instanceId: string, server?: string) => Promise<void>
   stop: (instanceId: string) => Promise<void>
   toast: (text: string, kind?: ToastKind) => void
   modsTab: ModsTab

@@ -4,6 +4,22 @@ export type UiDensity = 'comfortable' | 'compact'
 export type FontFamily = 'default' | 'segoe' | 'mono' | 'serif'
 export type UiLanguage = 'ru' | 'en'
 export type UiMode = 'classic' | 'modern'
+
+export interface FavoriteServer {
+  name: string
+  host: string
+  port: number
+}
+
+export interface ServerStatus {
+  online: boolean
+  name?: string
+  players?: number
+  maxPlayers?: number
+  version?: string
+  latency?: number
+  error?: string
+}
 export type GcPreset = 'off' | 'balanced' | 'aikar' | 'zgc'
 export type ThemeId =
   | 'relax'
@@ -53,6 +69,8 @@ export interface Settings {
   language: UiLanguage
   /** Вариант оформления: текущий или новый интерфейс. */
   uiMode: UiMode
+  /** Избранные сервера Minecraft для встроенного браузера. */
+  favoriteServers: FavoriteServer[]
   reduceMotion: boolean
   /** Автоматически проверять обновления лаунчера при запуске. */
   autoUpdate: boolean
@@ -576,10 +594,15 @@ export interface RelaxApi {
     export(id: string, options?: InstanceExportOptions): Promise<InstanceExportResult>
   }
   launch: {
-    start(instanceId: string): Promise<LaunchResult>
+    start(instanceId: string, server?: string): Promise<LaunchResult>
     stop(instanceId: string): Promise<void>
     running(): Promise<string[]>
     preflight(instanceId: string): Promise<PreflightReport>
+  }
+  servers: {
+    ping(host: string, port?: number): Promise<ServerStatus>
+    add(server: FavoriteServer): Promise<AppState>
+    remove(index: number): Promise<AppState>
   }
   modrinth: {
     search(params: SearchParams): Promise<MrSearchResult>
@@ -591,6 +614,7 @@ export interface RelaxApi {
     install(instanceId: string, projectId: string, kind?: ContentKind): Promise<ModInfo[]>
     remove(instanceId: string, file: string, kind?: ContentKind): Promise<void>
     toggle(instanceId: string, file: string, enabled: boolean, kind?: ContentKind): Promise<void>
+    installLocal(instanceId: string, filePath: string): Promise<{ installed: string[]; skipped: string[] }>
     optimizePlan(instanceId: string): Promise<OptimizeMod[]>
     optimizeApply(instanceId: string, slugs: string[]): Promise<{ installed: string[]; skipped: string[] }>
   }
