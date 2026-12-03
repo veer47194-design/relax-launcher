@@ -3786,7 +3786,9 @@ select:focus-visible {
   flex: 0 0 150px;
   display: grid;
   place-items: center;
-  min-height: 200px;
+  width: 150px;
+  height: 210px;
+  min-height: 210px;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 40%, rgb(var(--accent-rgb) / 0.14), transparent 70%),
     rgba(255, 255, 255, 0.02);
@@ -3797,6 +3799,9 @@ select:focus-visible {
 .skin-canvas {
   image-rendering: pixelated;
   display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .skin-info {
@@ -4587,4 +4592,327 @@ button > img,
 .ui-modern .input,
 .ui-modern .select {
   border-radius: 10px;
+}
+
+/* ============== Новый интерфейс v3 — «Focus» ============== */
+
+.ui-modern .titlebar {
+  height: 28px;
+}
+
+.modern-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.modern-rail {
+  width: 72px;
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 14px;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.12), transparent 32%),
+    rgba(7, 10, 16, 0.92);
+  user-select: none;
+}
+
+.rail-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, var(--accent), var(--accent-2));
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+
+.rail-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.rail-sep {
+  width: 26px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--line-strong);
+}
+
+.rail-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.rail-item:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rail-item.active {
+  color: #fff;
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  background: linear-gradient(145deg, rgb(var(--accent-rgb) / 0.9), rgb(var(--accent2-rgb) / 0.5));
+  box-shadow: 0 8px 24px rgb(var(--accent-rgb) / 0.28);
+}
+
+.rail-item.active::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  width: 3px;
+  height: 22px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent-2);
+  transform: translateY(-50%);
+}
+
+.rail-item .head {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.rail-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent-2);
+  color: #071018;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 16px;
+}
+
+.rail-item > .nav-live {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.rail-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+
+.modern-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.modern-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 74px;
+  flex: 0 0 auto;
+  padding: 0 30px;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(700px 120px at 20% 0%, rgb(var(--accent-rgb) / 0.1), transparent 70%),
+    rgba(8, 11, 17, 0.72);
+}
+
+.mtb-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mtb-title span {
+  color: var(--muted-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.mtb-title strong {
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.mtb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mtb-instance {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mtb-pill,
+.mtb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.mtb-pill {
+  padding: 0 14px;
+}
+
+.mtb-icon {
+  width: 38px;
+  padding: 0;
+}
+
+.mtb-icon.live {
+  color: var(--green);
+  border-color: rgba(52, 211, 153, 0.35);
+  background: var(--green-soft);
+}
+
+.mtb-pill:hover,
+.mtb-icon:hover {
+  color: var(--text);
+  border-color: rgb(var(--accent-rgb) / 0.45);
+}
+
+.mtb-spacer {
+  width: 4px;
+}
+
+.mtb-version {
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.modern-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0 30px;
+  border-top: 1px solid var(--line);
+  background: rgba(7, 10, 16, 0.85);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.status-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+}
+
+.status-grow {
+  flex: 1;
+}
+
+.ui-modern .content {
+  padding: 24px 34px 44px;
+}
+
+.ui-modern .card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), var(--panel);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+}
+
+.ui-modern .card::before {
+  inset: 0 auto 0 0;
+  width: 3px;
+  height: auto;
+  border-radius: 22px 0 0 22px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  opacity: 0.85;
+}
+
+.ui-modern .btn {
+  border-radius: 999px;
+}
+
+.ui-modern .input,
+.ui-modern .select {
+  border-radius: 12px;
+}
+
+.ui-modern .page-header {
+  border-bottom: 0;
+}
+
+.ui-modern .page-header::after {
+  bottom: 0;
+  width: 120px;
+  height: 3px;
 }

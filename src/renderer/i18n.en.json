@@ -536,5 +536,8 @@
   "Текущий": "Classic",
   "Новый": "Modern",
   "Лаунчер": "Launcher",
-  "Быстрый поиск": "Quick search"
+  "Быстрый поиск": "Quick search",
+  "Готово к запуску": "Ready to launch",
+  "Сборка не выбрана": "No instance selected",
+  "Сборок": "Instances"
 }

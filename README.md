@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.6.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-Setup-0.2.6.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.6.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-Portable-0.2.6.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.6.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-linux-0.2.6.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.6.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.6.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.6/Relax-Launcher-linux-0.2.6.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.2.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-Setup-0.2.7.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.2.7.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-Portable-0.2.7.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.2.7.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-linux-0.2.7.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.7.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.2.7.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.7/Relax-Launcher-linux-0.2.7.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -72,7 +72,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 ### Интерфейс
 
 - **Русский и английский интерфейс** — язык выбирается в настройках и применяется без перезапуска.
-- **Два оформления** — классический сайдбар или новый интерфейс с верхней панелью навигации и плотными карточками; переключается в настройках без перезапуска.
+- **Два оформления** — классический сайдбар или полностью новый интерфейс «Focus» с иконочной рельсой, контекстной верхней панелью, статус-баром и стеклянными карточками; переключается в настройках без перезапуска.
 
 - 12 тем, 12 пресетов акцента и свой цвет с гармоничным вторым оттенком.
 - 6 фонов, свои обои с настройкой прозрачности, плотность, размер текста, 4 шрифта, режим «меньше анимаций».

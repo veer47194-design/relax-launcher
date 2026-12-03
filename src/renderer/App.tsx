@@ -449,6 +449,37 @@ export default function App() {
     )
   }
 
+  const pageContent = (
+    <div className="content-inner">
+      {state.warning && !warningHidden && (
+        <div className="config-warning">
+          <Icon name="alert" size={15} />
+          <div className="grow">{state.warning}</div>
+          <button className="icon-btn" onClick={() => setWarningHidden(true)} aria-label={t('Скрыть')}>
+            <Icon name="x" size={13} />
+          </button>
+        </div>
+      )}
+      <div className="page-stage">
+        <Suspense fallback={<div className="page-loading"><Spinner size={18} /> {t('Загрузка раздела…')}</div>}>
+          {page === 'home' && <Home />}
+          {page === 'instances' && <Instances />}
+          {page === 'versions' && <Versions />}
+          {page === 'mods' && <Mods title={t('Моды')} initialTab="catalog" />}
+          {page === 'modpacks' && <Modpacks />}
+          {page === 'resourcepacks' && <Mods title={t('Ресурс-паки')} initialTab="resourcepacks" />}
+          {page === 'shaders' && <Mods title={t('Шейдеры')} initialTab="shaders" />}
+          {page === 'cosmetics' && <Cosmetics />}
+          {page === 'accounts' && <Accounts />}
+          {page === 'screenshots' && <Screenshots />}
+          {page === 'downloads' && <Downloads />}
+          {page === 'settings' && <SettingsPage />}
+          {page === 'console' && <ConsolePage />}
+        </Suspense>
+      </div>
+    </div>
+  )
+
   return (
     <AppContext.Provider value={ctx}>
       <div className={cx('app', state.settings.uiMode === 'modern' && 'ui-modern')}>
@@ -464,39 +495,21 @@ export default function App() {
           />
         )}
         <TitleBar />
-        <div className="shell">
-          {state.settings.uiMode === 'modern' ? <TopNav /> : <Sidebar />}
-          <main className="content" ref={contentRef}>
-            <div className="content-inner">
-              {state.warning && !warningHidden && (
-                <div className="config-warning">
-                  <Icon name="alert" size={15} />
-                  <div className="grow">{state.warning}</div>
-                  <button className="icon-btn" onClick={() => setWarningHidden(true)} aria-label={t("Скрыть")}>
-                    <Icon name="x" size={13} />
-                  </button>
-                </div>
-              )}
-              <div className="page-stage">
-                <Suspense fallback={<div className="page-loading"><Spinner size={18} /> {t("Загрузка раздела…")}</div>}>
-                  {page === 'home' && <Home />}
-                  {page === 'instances' && <Instances />}
-                  {page === 'versions' && <Versions />}
-                  {page === 'mods' && <Mods title={t("Моды")} initialTab="catalog" />}
-                  {page === 'modpacks' && <Modpacks />}
-                  {page === 'resourcepacks' && <Mods title={t("Ресурс-паки")} initialTab="resourcepacks" />}
-                  {page === 'shaders' && <Mods title={t("Шейдеры")} initialTab="shaders" />}
-                  {page === 'cosmetics' && <Cosmetics />}
-                  {page === 'accounts' && <Accounts />}
-                  {page === 'screenshots' && <Screenshots />}
-                  {page === 'downloads' && <Downloads />}
-                  {page === 'settings' && <SettingsPage />}
-                  {page === 'console' && <ConsolePage />}
-                </Suspense>
-              </div>
+        {state.settings.uiMode === 'modern' ? (
+          <div className="modern-layout">
+            <ModernRail />
+            <div className="modern-main">
+              <ModernTopBar />
+              <main className="content" ref={contentRef}>{pageContent}</main>
+              <ModernStatusBar />
             </div>
-          </main>
-        </div>
+          </div>
+        ) : (
+          <div className="shell">
+            <Sidebar />
+            <main className="content" ref={contentRef}>{pageContent}</main>
+          </div>
+        )}
 
         {dragging && (
           <div className="drop-overlay">
@@ -673,68 +686,85 @@ function Sidebar() {
   )
 }
 
-function TopNav() {
-  const { state, page, go, running, openConsole, instance } = useApp()
-  const account = state.accounts.find((a) => a.id === state.settings.activeAccountId) ?? state.accounts[0]
+function ModernRail() {
+  const { state, page, go, running } = useApp()
   const groups = getNav()
-  const current = groups.flatMap((g) => g.items).find((item) => item.page === page)
+  const account = state.accounts.find((a) => a.id === state.settings.activeAccountId) ?? state.accounts[0]
   return (
-    <header className="topnav">
-      <div className="topnav-left">
-        <button className="topnav-brand" onClick={() => go('home')} title="Relax Launcher">
-          <span className="topnav-logo"><LogoMark size={22} /></span>
-          <strong>RELAX</strong>
-        </button>
-        <span className="topnav-divider" />
-        <div className="topnav-title">
-          <span>{t('Лаунчер')}</span>
-          <strong>{current?.label ?? ''}</strong>
-        </div>
-      </div>
-
-      <nav className="topnav-links">
+    <aside className="modern-rail">
+      <button className="rail-logo" onClick={() => go('home')} title="Relax Launcher">
+        <LogoMark size={24} />
+      </button>
+      <div className="rail-scroll">
         {groups.map((group, index) => (
-          <div className="topnav-group" key={group.group}>
+          <div className="rail-group" key={group.group}>
+            {index > 0 && <span className="rail-sep" />}
             {group.items.map((item) => (
               <button
                 key={item.page}
-                className={cx('topnav-link', page === item.page && 'active')}
+                className={cx('rail-item', page === item.page && 'active')}
                 onClick={() => go(item.page)}
                 title={item.label}
               >
-                <Icon name={item.icon} size={17} />
-                <span>{item.label}</span>
+                <Icon name={item.icon} size={20} />
                 {item.page === 'instances' && state.instances.length > 0 && (
-                  <span className="nav-count">{state.instances.length}</span>
+                  <span className="rail-badge">{state.instances.length}</span>
                 )}
                 {item.page === 'console' && running.size > 0 && <span className="nav-live" />}
               </button>
             ))}
-            {index < groups.length - 1 && <span className="topnav-sep" />}
           </div>
         ))}
-      </nav>
+      </div>
+      <div className="rail-foot">
+        <button className="rail-item" onClick={() => go('accounts')} title={account?.name ?? t('Нет аккаунта')}>
+          {account ? <Head name={account.name} size={32} /> : <Icon name="user" size={20} />}
+        </button>
+        <button className="rail-item" onClick={() => go('settings')} title={t('Настройки')}>
+          <Icon name="settings" size={20} />
+        </button>
+      </div>
+    </aside>
+  )
+}
 
-      <div className="topnav-right">
-        <button className="topnav-quick" onClick={() => go('mods')} title={t('Быстрый поиск')}>
-          <Icon name="search" size={17} />
-          <span>{t('Каталог')}</span>
+function ModernTopBar() {
+  const { state, page, go, running, openConsole, instance } = useApp()
+  const current = getNav().flatMap((g) => g.items).find((item) => item.page === page)
+  return (
+    <header className="modern-topbar">
+      <div className="mtb-title">
+        <span>{t('Лаунчер')}</span>
+        <strong>{current?.label ?? ''}</strong>
+      </div>
+      <div className="mtb-actions">
+        {instance && <span className="mtb-instance">{instance.name}</span>}
+        <button className="mtb-pill" onClick={() => go('mods')} title={t('Быстрый поиск')}>
+          <Icon name="search" size={17} /> <span>{t('Каталог')}</span>
         </button>
         {running.size > 0 && (
-          <button className="topnav-play" onClick={() => openConsole([...running][0])} title={t('Консоль')}>
-            <span className="nav-live" />
-            <Icon name="terminal" size={16} />
+          <button className="mtb-icon live" onClick={() => openConsole([...running][0])} title={t('Консоль')}>
+            <Icon name="terminal" size={18} />
           </button>
         )}
-        <button className="topnav-round" onClick={() => go('settings')} title={t('Настройки')}>
-          <Icon name="settings" size={17} />
-        </button>
-        <button className="topnav-account" onClick={() => go('accounts')} title={account?.name ?? t('Нет аккаунта')}>
-          {account ? <Head name={account.name} size={28} /> : <Icon name="user" size={18} />}
-        </button>
-        {instance && <span className="topnav-instance">{instance.name}</span>}
+        <span className="mtb-spacer" />
+        <span className="mtb-version">v0.2.7</span>
       </div>
     </header>
+  )
+}
+
+function ModernStatusBar() {
+  const { state, instance, running } = useApp()
+  return (
+    <footer className="modern-status">
+      <span className="status-dot" />
+      <span>{running.size > 0 ? t('Игра запущена') : t('Готово к запуску')}</span>
+      <span className="status-divider" />
+      <span>{instance ? `${t('Сборка:')} ${instance.name}` : t('Сборка не выбрана')}</span>
+      <span className="status-grow" />
+      <span>{state.instances.length} {t('Сборок')}</span>
+    </footer>
   )
 }
 
