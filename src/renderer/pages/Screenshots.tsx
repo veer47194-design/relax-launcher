@@ -42,6 +42,13 @@ export default function Screenshots() {
     void load()
   }, [load])
 
+  useEffect(() => {
+    if (!instance) return
+    return api.on.screenshots((event) => {
+      if (event.instanceId === instance.id) void load(true)
+    })
+  }, [instance, load])
+
   // Скриншоты создаются игрой outside React: подтягиваем изменения сами.
   useEffect(() => {
     if (!instance) return

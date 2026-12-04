@@ -683,5 +683,6 @@ export interface RelaxApi {
     logs(cb: (events: LogEvent[]) => void): () => void
     exit(cb: (e: ExitEvent) => void): () => void
     state(cb: (s: AppState) => void): () => void
+    screenshots(cb: (e: { instanceId: string }) => void): () => void
   }
 }

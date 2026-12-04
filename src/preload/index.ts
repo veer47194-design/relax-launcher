@@ -150,6 +150,7 @@ const api: RelaxApi = {
     logs: (cb) => on<LogEvent[]>('launch:logs', cb),
     exit: (cb) => on<ExitEvent>('launch:exit', cb),
     state: (cb) => on('state', cb),
+    screenshots: (cb) => on<{ instanceId: string }>('screenshots:changed', cb),
   },
 }
 

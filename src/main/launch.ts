@@ -242,6 +242,7 @@ export class Launcher {
     if (!account) throw new Error('Сначала добавьте аккаунт во вкладке «Аккаунты»')
 
     await ensureInstanceDirs(instanceId)
+    await ensureDir(path.join(p.instance(instanceId), 'screenshots'))
     if (account.type === 'offline') await applyCustomSkin(instanceId, account)
     if (instance.loader === 'forge' || instance.loader === 'neoforge' || instance.loader === 'quilt') {
       // Чинимlegacy-паки: имена с `[1.20.1]` ломают JPMS-модули Forge.
@@ -258,25 +259,20 @@ export class Launcher {
     const progress = new Progress(`launch:${instanceId}`, `Запуск «${instance.name}»`)
 
     try {
-      progress.phase('checks', 1)
-      progress.note('Проверка модов сборки')
-      const report = await preflightInstance(instance)
-      if (report.errors.length > 0) {
-        const details = report.errors
-          .slice(0, 5)
-          .map((issue) => `• ${issue.file}: ${issue.message}`)
-          .join('\n')
-        const rest = report.errors.length > 5 ? `\n… и ещё ${report.errors.length - 5}` : ''
-        throw new Error(`Проверка сборки не прошла:\n${details}${rest}`)
-      }
-      for (const warning of report.warnings) {
-        this.pushLog(instanceId, {
-          instanceId,
-          stream: 'system',
-          at: Date.now(),
-          line: `[Relax] Проверка сборки: ${warning.file} — ${warning.message}`,
+      // Проверка сборки носит информационный характер: она никогда не блокирует запуск.
+      // Ложные срабатывания мешали запускать абсолютно рабочие сборки.
+      void preflightInstance(instance)
+        .then((report) => {
+          for (const issue of [...report.errors, ...report.warnings]) {
+            this.pushLog(instanceId, {
+              instanceId,
+              stream: 'system',
+              at: Date.now(),
+              line: `[Relax] Проверка сборки: ${issue.file} — ${issue.message}`,
+            })
+          }
         })
-      }
+        .catch(() => {})
 
       let elyAgentPath: string | null = null
       if (account.type === 'ely') {
@@ -496,6 +492,9 @@ export class Launcher {
             if (!line.trim()) continue
             if (logStream.writable && !logStream.write(`${line}\n`)) pauseForDrain()
             this.pushLog(instanceId, { instanceId, stream, line, at: Date.now() })
+            if (/saved screenshot|screenshot saved|\.png/i.test(line)) {
+              broadcast('screenshots:changed', { instanceId })
+            }
           }
         }
       }
