@@ -204,21 +204,27 @@ export default function App() {
       }
     })
 
+    const offSafe = api.on.safeSuggest(({ instanceId }) => {
+      const name = stateRef.current?.instances.find((i) => i.id === instanceId)?.name ?? instanceId
+      toast(tf`«${name}» крашится повторно — попробуйте безопасный запуск`, 'info')
+    })
+
     return () => {
       offState()
       offDownload()
       offProgress()
       offLog()
+      offSafe()
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       rafRef.current = null
     }
   }, [applyState, load, toast])
 
   const start = useCallback(
-    async (instanceId: string, server?: string) => {
+    async (instanceId: string, server?: string, safe?: boolean) => {
       setLaunching(instanceId)
       try {
-        await api.launch.start(instanceId, server)
+        await api.launch.start(instanceId, server, safe)
         setRunning((prev) => new Set(prev).add(instanceId))
         setSelected(instanceId)
         if (stateRef.current?.settings.showConsole) setPage('console')

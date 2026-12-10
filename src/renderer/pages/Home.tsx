@@ -163,6 +163,16 @@ export default function Home() {
             </div>
             <div className="hero-bottom">
               {playButton}
+              {instance && account && !isRunning && (
+                <Button
+                  variant="soft"
+                  icon="shield"
+                  title={t('Безопасный запуск: минимум JVM-флагов, 2 ГБ памяти и без кастомного скина')}
+                  onClick={() => start(instance.id, undefined, true)}
+                >
+                  {t('Безопасный запуск')}
+                </Button>
+              )}
               <Button variant="soft" icon="settings" onClick={() => setSettingsOpen(true)}>
                 {t("Настройки")}
               </Button>

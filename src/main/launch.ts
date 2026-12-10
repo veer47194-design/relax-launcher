@@ -217,6 +217,8 @@ export class Launcher {
   /** Логи отправляются пачками: поток модов легко выдаёт тысячи строк в секунду. */
   private pendingLogs = new Map<string, LogEvent[]>()
   private logTimers = new Map<string, NodeJS.Timeout>()
+  /** Подряд идущие краши сборки — после двух предлагаем безопасный запуск. */
+  private crashStreak = new Map<string, number>()
 
   isRunning(instanceId: string): boolean {
     return this.running.has(instanceId)
@@ -234,16 +236,24 @@ export class Launcher {
     this.logs.set(instanceId, [])
   }
 
-  async start(instanceId: string, server?: string): Promise<LaunchResult> {
+  async start(instanceId: string, server?: string, safe = false): Promise<LaunchResult> {
     if (this.running.has(instanceId)) throw new Error('Эта сборка уже запущена')
     const cfg = config()
-    const instance = cfg.getInstance(instanceId)
+    let instance = cfg.getInstance(instanceId)
+    if (safe) {
+      instance = {
+        ...instance,
+        memoryMb: Math.min(instance.memoryMb ?? 2048, 2048),
+        gcPreset: 'off',
+      }
+      this.crashStreak.set(instanceId, 0)
+    }
     let account = cfg.activeAccount()
     if (!account) throw new Error('Сначала добавьте аккаунт во вкладке «Аккаунты»')
 
     await ensureInstanceDirs(instanceId)
     await ensureDir(path.join(p.instance(instanceId), 'screenshots'))
-    if (account.type === 'offline') await applyCustomSkin(instanceId, account)
+    if (account.type === 'offline' && !safe) await applyCustomSkin(instanceId, account)
     if (instance.loader === 'forge' || instance.loader === 'neoforge' || instance.loader === 'quilt') {
       // Чинимlegacy-паки: имена с `[1.20.1]` ломают JPMS-модули Forge.
       const renamed = await sanitizeModFileNames(instanceId)
@@ -259,20 +269,22 @@ export class Launcher {
     const progress = new Progress(`launch:${instanceId}`, `Запуск «${instance.name}»`)
 
     try {
-      // Проверка сборки носит информационный характер: она никогда не блокирует запуск.
-      // Ложные срабатывания мешали запускать абсолютно рабочие сборки.
-      void preflightInstance(instance)
-        .then((report) => {
-          for (const issue of [...report.errors, ...report.warnings]) {
-            this.pushLog(instanceId, {
-              instanceId,
-              stream: 'system',
-              at: Date.now(),
-              line: `[Relax] Проверка сборки: ${issue.file} — ${issue.message}`,
-            })
-          }
-        })
-        .catch(() => {})
+      if (!safe) {
+        // Проверка сборки носит информационный характер: она никогда не блокирует запуск.
+        // Ложные срабатывания мешали запускать абсолютно рабочие сборки.
+        void preflightInstance(instance)
+          .then((report) => {
+            for (const issue of [...report.errors, ...report.warnings]) {
+              this.pushLog(instanceId, {
+                instanceId,
+                stream: 'system',
+                at: Date.now(),
+                line: `[Relax] Проверка сборки: ${issue.file} — ${issue.message}`,
+              })
+            }
+          })
+          .catch(() => {})
+      }
 
       let elyAgentPath: string | null = null
       if (account.type === 'ely') {
@@ -353,7 +365,9 @@ export class Launcher {
         await ensureDir(path.join(installed.nativesDir, sub))
       }
 
-      const settings = cfg.get().settings
+      const settings = safe
+        ? { ...cfg.get().settings, customJvmArgs: '', gcPreset: 'off' as const }
+        : cfg.get().settings
       const plan = buildLaunchPlan(
         installed,
         instance,
@@ -435,6 +449,13 @@ export class Launcher {
             suspects: crash?.suspects,
             reportFile: crash?.reportFile,
           }
+        }
+        if (event.crashedAt) {
+          const streak = (this.crashStreak.get(instanceId) ?? 0) + 1
+          this.crashStreak.set(instanceId, streak)
+          if (streak >= 2) broadcast('launch:safe-suggest', { instanceId })
+        } else {
+          this.crashStreak.set(instanceId, 0)
         }
         this.pushLog(instanceId, {
           instanceId,

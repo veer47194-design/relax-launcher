@@ -388,6 +388,30 @@ export async function installLocalMod(
 
   const installed = [`${filename} — добавлен вручную`]
   const skipped: string[] = []
+
+  const markers: Record<string, string> = {
+    'fabric.mod.json': 'fabric',
+    'quilt.mod.json': 'quilt',
+    'META-INF/neoforge.mods.toml': 'neoforge',
+    'META-INF/mods.toml': 'forge',
+  }
+  const declared = Object.entries(markers)
+    .filter(([entry]) => {
+      try {
+        return !!readZipFile(dest, entry)
+      } catch {
+        return false
+      }
+    })
+    .map(([, loader]) => loader)
+  const compatible =
+    declared.length === 0 ||
+    declared.includes(instance.loader) ||
+    (instance.loader === 'quilt' && declared.includes('fabric'))
+  if (!compatible && instance.loader !== 'vanilla') {
+    skipped.push(`${filename} — мод для ${declared.join('/')}, а сборка использует ${instance.loader}`)
+  }
+
   const deps = readLocalDependencies(dest)
   if (deps.length > 0 && instance.loader !== 'vanilla') {
     const progress = new Progress(`mod:local:${instanceId}`, 'Установка зависимостей')

@@ -559,5 +559,9 @@
   "Сервера": "Servers",
   "JAR-файл мода": "Mod JAR file",
   "Добавлено модов: ": "Mods added: ",
-  "Установить .jar": "Install .jar"
+  "Установить .jar": "Install .jar",
+  "«": "\"",
+  "» крашится повторно — попробуйте безопасный запуск": "\" crashed again — try a safe launch",
+  "Безопасный запуск": "Safe launch",
+  "Безопасный запуск: минимум JVM-флагов, 2 ГБ памяти и без кастомного скина": "Safe launch: minimal JVM flags, 2 GB RAM and no custom skin"
 }

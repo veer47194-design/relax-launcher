@@ -129,6 +129,21 @@ export default function Instances() {
                       {isLaunching ? t('Запуск…') : t('Играть')}
                     </Button>
                   )}
+                  {!isRunning && (
+                    <Button
+                      size="sm"
+                      variant="soft"
+                      icon="shield"
+                      title={t('Безопасный запуск: минимум JVM-флагов, 2 ГБ памяти и без кастомного скина')}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        selectInstance(i.id)
+                        start(i.id, undefined, true)
+                      }}
+                    >
+                      {t('Безопасный запуск')}
+                    </Button>
+                  )}
                   <IconButton
                     icon="folder"
                     title={t("Открыть папку")}

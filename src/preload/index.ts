@@ -65,7 +65,7 @@ const api: RelaxApi = {
     export: (id, options) => ipcRenderer.invoke('instances:export', id, options),
   },
   launch: {
-    start: (instanceId, server) => ipcRenderer.invoke('launch:start', instanceId, server),
+    start: (instanceId, server, safe) => ipcRenderer.invoke('launch:start', instanceId, server, safe),
     stop: (instanceId) => ipcRenderer.invoke('launch:stop', instanceId),
     running: () => ipcRenderer.invoke('launch:running'),
     preflight: (instanceId) => ipcRenderer.invoke('launch:preflight', instanceId),
@@ -151,6 +151,7 @@ const api: RelaxApi = {
     exit: (cb) => on<ExitEvent>('launch:exit', cb),
     state: (cb) => on('state', cb),
     screenshots: (cb) => on<{ instanceId: string }>('screenshots:changed', cb),
+    safeSuggest: (cb) => on<{ instanceId: string }>('launch:safe-suggest', cb),
   },
 }
 

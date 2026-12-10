@@ -82,6 +82,24 @@ export async function customSkinImages(id: string): Promise<{ skin: string | nul
   return { skin: await read(account?.skinFile), cape: await read(account?.capeFile) }
 }
 
+/** Формат ресурс-пака должен соответствовать версии Minecraft, иначе игра его проигнорирует. */
+function packFormat(mcVersion: string): number {
+  const match = /^(\d+)\.(\d+)/.exec(mcVersion)
+  const major = Number(match?.[1] ?? 1)
+  const minor = Number(match?.[2] ?? 20)
+  if (major > 1) return 48
+  if (minor >= 21) return 48
+  if (minor >= 20) return 15
+  if (minor >= 19) return 9
+  if (minor >= 18) return 8
+  if (minor >= 17) return 7
+  if (minor >= 16) return 6
+  if (minor >= 15) return 5
+  if (minor >= 14) return 4
+  if (minor >= 13) return 4
+  return 3
+}
+
 function setResourcePack(instanceId: string, enabled: boolean): void {
   const optionsFile = path.join(p.instance(instanceId), 'options.txt')
   let text = ''
@@ -110,6 +128,7 @@ function setResourcePack(instanceId: string, enabled: boolean): void {
 
 /** Кладет скин/плащ офлайн-аккаунта в сборку как небольшой ресурс-пак. */
 export async function applyCustomSkin(instanceId: string, account: Account): Promise<void> {
+  const mcVersion = config().getInstance(instanceId).mcVersion
   const skin = account.skinFile ? path.join(p.skins(), account.skinFile) : null
   if (!skin || !fs.existsSync(skin)) {
     setResourcePack(instanceId, false)
@@ -121,7 +140,13 @@ export async function applyCustomSkin(instanceId: string, account: Account): Pro
   const entries: ZipWriteEntry[] = [
     {
       name: 'pack.mcmeta',
-      data: Buffer.from(`${JSON.stringify({ pack: { pack_format: 15, description: 'Relax Launcher skin' } }, null, 2)}\n`),
+      data: Buffer.from(
+        `${JSON.stringify(
+          { pack: { pack_format: packFormat(mcVersion), description: 'Relax Launcher skin' } },
+          null,
+          2,
+        )}\n`,
+      ),
     },
     {
       name: `textures/entity/${account.skinModel === 'slim' ? 'alex' : 'steve'}.png`,

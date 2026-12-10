@@ -32,10 +32,10 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 
 |Файл|Что это|
 |---|---|
-|[Relax-Launcher-Setup-0.2.9.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.9/Relax-Launcher-Setup-0.2.9.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
-|[Relax-Launcher-Portable-0.2.9.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.9/Relax-Launcher-Portable-0.2.9.exe)|Portable-версия: просто скопируйте и запустите без установки|
-|[Relax-Launcher-linux-0.2.9.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.9/Relax-Launcher-linux-0.2.9.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.2.9.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
-|[Relax-Launcher-linux-0.2.9.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.2.9/Relax-Launcher-linux-0.2.9.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
+|[Relax-Launcher-Setup-0.3.0.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.3.0/Relax-Launcher-Setup-0.3.0.exe)|Установщик NSIS: выбор папки, ярлыки на рабочем столе и в меню «Пуск»|
+|[Relax-Launcher-Portable-0.3.0.exe](https://github.com/veer47194-design/relax-launcher/releases/download/v0.3.0/Relax-Launcher-Portable-0.3.0.exe)|Portable-версия: просто скопируйте и запустите без установки|
+|[Relax-Launcher-linux-0.3.0.deb](https://github.com/veer47194-design/relax-launcher/releases/download/v0.3.0/Relax-Launcher-linux-0.3.0.deb)|Debian/Ubuntu: `sudo apt install ./Relax-Launcher-linux-0.3.0.deb`. Зависимости GTK/NSS/звука подтянутся через apt автоматически|
+|[Relax-Launcher-linux-0.3.0.AppImage](https://github.com/veer47194-design/relax-launcher/releases/download/v0.3.0/Relax-Launcher-linux-0.3.0.AppImage)|Универсальный пакет для Linux: `chmod +x` и запуск, без установки в систему|
 
 > Установщик **не подписан цифровой подписью**. Windows может показать SmartScreen: нажмите «Подробнее» → «Выполнить в любом случае». Это нормально для локальной сборки. На Linux автообновление через лаунчер не запускается — баннер ведёт на страницу релиза, где лежит свежий `.deb`.
 
@@ -47,6 +47,7 @@ Vanilla, Fabric и Forge, Modrinth, Ely.by, автоподбор Java и FPS Boo
 - **Vanilla / Fabric / Forge / NeoForge / Quilt** — Fabric из Fabric Meta, Forge, NeoForge и Quilt через официальные installer'ы и BootstrapLauncher.
 - **Java без головной боли** — рантаймы Mojang скачиваются автоматически, системные JDK находятся сами, свою Java можно указать вручную. На Linux скачанные бинарники получают бит исполнения, а symlink'и из манифеста создаются автоматически — автоподбор Java работает и в `.deb`, и в AppImage.
 - **Тонкая настройка запуска** — память, `-Xms/-Xmx`, пресеты GC (G1GC / Aikar / ZGC), свои JVM-флаги, размер окна и настоящий полноэкранный режим.
+- **Безопасный запуск** — при повторных крашах лаунчер предлагает режим с минимальными JVM-флагами, памятью до 2 ГБ и без кастомного скина; кнопка доступна на главной и в списке сборок.
 - **Диагностика крашей** — причина из crash-report, время, топ подозреваемых модов и подсказки. Кнопка «Анализ краша» и копирование диагноза.
 - **Forge без `ResolutionException`** — файлы вида `[1.20.1] Mod.jar` переименовываются при установке и перед запуском: такие имена создают конфликтующие Java-модули и роняют игру.
 

@@ -452,8 +452,8 @@ export function registerIpc() {
     if (error) throw new Error(error)
   })
 
-  ipcMain.handle('launch:start', async (_e, instanceId: string, server?: string) => {
-    const result = await launcher.start(String(instanceId), server ? String(server) : undefined)
+  ipcMain.handle('launch:start', async (_e, instanceId: string, server?: string, safe?: boolean) => {
+    const result = await launcher.start(String(instanceId), server ? String(server) : undefined, !!safe)
     pushState()
     return result
   })

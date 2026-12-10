@@ -594,7 +594,7 @@ export interface RelaxApi {
     export(id: string, options?: InstanceExportOptions): Promise<InstanceExportResult>
   }
   launch: {
-    start(instanceId: string, server?: string): Promise<LaunchResult>
+    start(instanceId: string, server?: string, safe?: boolean): Promise<LaunchResult>
     stop(instanceId: string): Promise<void>
     running(): Promise<string[]>
     preflight(instanceId: string): Promise<PreflightReport>
@@ -684,5 +684,6 @@ export interface RelaxApi {
     exit(cb: (e: ExitEvent) => void): () => void
     state(cb: (s: AppState) => void): () => void
     screenshots(cb: (e: { instanceId: string }) => void): () => void
+    safeSuggest(cb: (e: { instanceId: string }) => void): () => void
   }
 }
