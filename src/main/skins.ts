@@ -40,6 +40,9 @@ function update(id: string, patch: Partial<Account>): AppState {
 export async function setAccountSkin(id: string, model?: string): Promise<AppState> {
   const source = await pickPng()
   if (!source) return config().state()
+  const raw = await fs.promises.readFile(source)
+  if (raw.length > 4 * 1024 * 1024) throw new Error('PNG слишком большой — максимум 4 МБ')
+  if (raw.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Это не PNG-файл')
   const file = await storeFile(source, `${id}-skin.png`)
   return update(id, { skinFile: file, skinModel: model === 'slim' ? 'slim' : 'classic' })
 }
@@ -55,6 +58,9 @@ export function removeAccountSkin(id: string): AppState {
 export async function setAccountCape(id: string): Promise<AppState> {
   const source = await pickPng()
   if (!source) return config().state()
+  const raw = await fs.promises.readFile(source)
+  if (raw.length > 4 * 1024 * 1024) throw new Error('PNG слишком большой — максимум 4 МБ')
+  if (raw.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Это не PNG-файл')
   const file = await storeFile(source, `${id}-cape.png`)
   return update(id, { capeFile: file })
 }
@@ -157,6 +163,7 @@ export async function applyCustomSkin(instanceId: string, account: Account): Pro
     const cape = path.join(p.skins(), account.capeFile)
     if (fs.existsSync(cape)) entries.push({ name: 'textures/entity/cape.png', file: cape })
   }
+  await fs.promises.rm(path.join(dir, SKIN_PACK), { force: true })
   await writeZip(path.join(dir, SKIN_PACK), entries)
   setResourcePack(instanceId, true)
 }

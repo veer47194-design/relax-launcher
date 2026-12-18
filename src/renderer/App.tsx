@@ -1,4 +1,4 @@
-import { setLanguage, t, tf } from './i18n'
+import { getLanguage, setLanguage, t, tf } from './i18n'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AppState, ProgressEvent } from '../shared/types'
 import { api, cx, errText } from './api'
@@ -84,7 +84,8 @@ export default function App() {
   }, [state])
 
   // Язык должен примениться в том же рендере, где изменилась настройка.
-  setLanguage(state?.settings.language ?? 'ru')
+  const language = state?.settings.language ?? 'ru'
+  if (getLanguage() !== language) setLanguage(language)
 
   useEffect(() => {
     if (state) applyAppearance(state.settings)
